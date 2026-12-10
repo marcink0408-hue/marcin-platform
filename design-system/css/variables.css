@@ -1,0 +1,153 @@
+/* ==========================================================================
+   MARCIN PLATFORM – Design System / Zmienne stylistyczne
+   ==========================================================================
+
+   UWAGA DOTYCZĄCA KOLORÓW (MARKET STATUS):
+   Kod aplikacji Market Status nie jest dostępny lokalnie, więc dokładne
+   wartości kolorów nie zostały pobrane i nie zostały wymyślone.
+   Poniższe kolory to wartości tymczasowe (neutralne, profesjonalne), które
+   MUSZĄ zostać zastąpione rzeczywistymi kolorami z Market Status przed
+   wdrożeniem design systemu do produkcji.
+   Szukaj komentarzy "TODO: kolor z Market Status" i uzupełnij je.
+
+   Plik jest importowany przez portal i może być importowany przez
+   aplikacje niezależne, niezależnie od ich technologii.
+   ========================================================================== */
+
+:root {
+  /* ── Kolory marki (TODO: pobrane z Market Status) ─── */
+  --ms-color-primary: #0f62fe;        /* TODO: kolor primarny z Market Status */
+  --ms-color-primary-hover: #0b55d6;  /* TODO: stan hover primarnego */
+  --ms-color-primary-active: #0a49b8; /* TODO: stan aktywny primarnego */
+  --ms-color-accent: #10b981;         /* TODO: kolor akcentu z Market Status */
+  --ms-color-accent-hover: #0d9a6a;   /* TODO */
+
+  /* ── Tła ─── */
+  --ms-bg-body: #f3f4f6;              /* tło główne aplikacji */
+  --ms-bg-card: #ffffff;              /* tło karty */
+  --ms-bg-sidebar: #ffffff;           /* tło bocznego menu */
+  --ms-bg-sidebar-hover: #f9fafb;     /* tło elementu sidebara po najechaniu */
+  --ms-bg-sidebar-active: #eef2ff;    /* tło aktywnego elementu sidebara */
+  --ms-bg-topbar: #ffffff;            /* tło górnego paska */
+  --ms-bg-topbar-hover: #f3f4f6;      /* tło elementu topbara hover */
+  --ms-bg-input: #ffffff;             /* tło pola inputu */
+  --ms-bg-modal: #ffffff;             /* tło okna modalnego / okna szczegółów */
+  --ms-bg-backdrop: rgba(0, 0, 0, 0.45); /* tło nakładki modalnej */
+  --ms-bg-window: #ffffff;            /* tło okna szczegółów (wspólny mechanizm) */
+
+  /* ── Tekst ─── */
+  --ms-text-primary: #111827;         /* tekst główny */
+  --ms-text-secondary: #4b5563;       /* tekst wtórny */
+  --ms-text-muted: #6b7280;           /* tekst wyciszony / pomocniczy */
+  --ms-text-inverse: #ffffff;         /* tekst na ciemnym / primarnym tle */
+  --ms-text-link: --ms-color-primary; /* linki */
+
+  /* ── Statusy (TODO: doprecyzowane z Market Status) ─── */
+  --ms-success: #10b981;
+  --ms-success-bg: #ecfdf5;
+  --ms-warning: #d97706;
+  --ms-warning-bg: #fffbeb;
+  --ms-error: #dc2626;
+  --ms-error-bg: #fef2f2;
+  --ms-info: #2563eb;
+  --ms-info-bg: #eff6ff;
+
+  /* ── Obramowania i cienie ─── */
+  --ms-border-color: #e5e7eb;
+  --ms-border-color-focus: --ms-color-primary;
+  --ms-border-radius: 0.5rem;         /* 8px */
+  --ms-border-radius-sm: 0.25rem;     /* 4px */
+  --ms-border-radius-lg: 0.75rem;     /* 12px */
+  --ms-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --ms-shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --ms-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --ms-shadow-window: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+  /* ── Typografia ─── */
+  --ms-font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ms-font-size-xs: 0.75rem;         /* 12px */
+  --ms-font-size-sm: 0.875rem;        /* 14px */
+  --ms-font-size-base: 1rem;          /* 16px */
+  --ms-font-size-lg: 1.125rem;        /* 18px */
+  --ms-font-size-xl: 1.25rem;         /* 20px */
+  --ms-font-size-xxl: 1.5rem;         /* 24px */
+  --ms-font-size-h1: 1.875rem;        /* 30px */
+  --ms-font-size-h2: 1.5rem;          /* 24px */
+  --ms-font-size-h3: 1.25rem;         /* 20px */
+  --ms-font-weight-normal: 400;
+  --ms-font-weight-medium: 500;
+  --ms-font-weight-semibold: 600;
+  --ms-font-weight-bold: 700;
+  --ms-line-height-tight: 1.25;
+  --ms-line-height-base: 1.5;
+  --ms-line-height-relaxed: 1.75;
+  --ms-letter-spacing-tight: -0.025em;
+
+  /* ── Odstępy (spacing) ─── */
+  --ms-spacing-0: 0;
+  --ms-spacing-xs: 0.25rem;   /* 4px */
+  --ms-spacing-sm: 0.5rem;    /* 8px */
+  --ms-spacing-md: 1rem;      /* 16px */
+  --ms-spacing-lg: 1.5rem;    /* 24px */
+  --ms-spacing-xl: 2rem;      /* 32px */
+  --ms-spacing-xxl: 3rem;     /* 48px */
+
+  /* ── Layout ─── */
+  --ms-topbar-height: 3.5rem;         /* 56px */
+  --ms-sidebar-width: 16rem;          /* 256px */
+  --ms-sidebar-collapsed-width: 3.5rem; /* 56px */
+  --ms-window-min-width: 18rem;       /* 288px */
+  --ms-window-min-height: 12rem;      /* 192px */
+
+  /* ── Z-index (warstwy) ─── */
+  --ms-z-dropdown: 1000;
+  --ms-z-sticky: 1020;
+  --ms-z-fixed: 1030;
+  --ms-z-modal-backdrop: 1040;
+  --ms-z-modal: 1050;
+  --ms-z-popover: 1060;
+  --ms-z-tooltip: 1070;
+  --ms-z-window: 1100;
+  --ms-z-window-active: 1150;
+
+  /* ── Przejścia ─── */
+  --ms-transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --ms-transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  --ms-transition-smooth: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Reset i box-sizing */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  line-height: var(--ms-line-height-base);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  font-family: var(--ms-font-family);
+  font-size: var(--ms-font-size-base);
+  font-weight: var(--ms-font-weight-normal);
+  color: var(--ms-text-primary);
+  background-color: var(--ms-bg-body);
+  line-height: var(--ms-line-height-base);
+}
+
+a {
+  color: var(--ms-text-link);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}

@@ -1,0 +1,63 @@
+# ROADMAP – LOGICZNA KOLEJNOŚĆ DALEJSZEGO ROZWOJU
+
+Ekosystem rozwijany jest etapami, od fundamentu po integracje. Nie wykonujemy integracji produkcyjnych na tym etapie.
+
+## Etap 1 – Fundament (teraz, zakończony)
+
+- Repozytorium `marcin-platform` z dokumentacją (`docs/`).
+- Design system: zmienne stylistyczne, komponenty, układ, responsywność (`design-system/css/`).
+- Szkielet portalu głównego (HTML/CSS/JS).
+- Decyzje architektoniczne zapisane (`docs/DECISIONS.md`).
+
+**Wynik:** gotowy fundament do dalszego rozwoju, brak atrap, brak integracji produkcyjnych.
+
+## Etap 2 – Portal główny i logowanie
+
+- Uruchomienie portalu głównego z pulpitem, kafelkami aplikacji, górnym paskiem, bocznym menu.
+- Centralne uwierzytelnianie (rejestracja, logowanie, sesja, token).
+- Jeden wspólny system logowania dla portalu.
+- Brak płatnych usług.
+
+## Etap 3 – Design system w produkcji
+
+- Uzupełnienie wartości kolorów z kodu Market Status (patrz `TODO` w `design-system/css/variables.css`).
+- Wdrożenie wspólnych komponentów (przyciski, karty, tabele, modale, powiadomienia, wyszukiwarka) w portalu.
+- Identyczny układ górnego paska i bocznego menu w portalu.
+
+## Etap 4 – Okna szczegółów i nawigacja
+
+- Wdrożenie wspólnego mechanizmu okien szczegółów (otwarcie, zamknięcie, powiększanie, przesuwanie, przewijanie, kontekst pod oknem, klawiatura, małe ekrany).
+- Jednolita nawigacja między aplikacjami (kafelek, boczne menu, selektor w topbarze).
+- Globalna wyszukiwarka w portalu (szkielet, bez adapterów do aplikacji).
+
+## Etap 5 – Podłączenie pierwszej aplikacji
+
+- Wybranie jednej aplikacji do podłączenia jako pilotaż (np. Market Status lub MONOPOLY GO---KARTY).
+- Stworzenie adaptera danych aplikacji (wyszukiwarka, szczegóły, uprawnienia).
+- Integracja z globalną wyszukiwarką i asystentem AI (architektura, bez kosztownej implementacji AI).
+- Weryfikacja, że aplikacja działa niezależnie i używa design systemu.
+
+## Etap 6 – Podłączenie pozostałych aplikacji
+
+- Podłączenie `notatnik-mamy`, `KALKULATOR-EMERYTALNY` i pozostałej aplikacji zgodnie z `docs/APP_INTEGRATION.md`.
+- Każda aplikacja wdrażana niezależnie, bez przebudowy kodu źródłowego.
+
+## Etap 7 – Centralny asystent AI (opcjonalnie, po zgode)
+
+- Wdrożenie centralnego asystenta AI zgodnie z `docs/AI_ASSISTANT.md`.
+- Tylko po uzyskaniu zgody użytkownika na ewentualne koszty usług AI.
+- Brak automatycznego dostępu do wszystkich baz; dostęp kontrolowany przez uprawnienia.
+
+## Etap 8 – SSO i rozwój dalszy
+
+- Docelowe SSO (Single Sign-On) po uzyskaniu zgody.
+- Dodawanie kolejnych aplikacji w przyszłości zgodnie z tym samym schematem.
+- Niezależne wdrażanie każdej aplikacji.
+
+## Zasady przy wdrażaniu każdego etapu
+
+1. Nie modyfikuj istniejących repozytoriów aplikacji.
+2. Nie dodawaj płatnych usług bez zgody użytkownika.
+3. Nie twórz atrap ani nie deklaruj jako działającego tego, co jest tylko zaplanowane.
+4. Każdy etap musi być zgodny z `docs/DESIGN_SYSTEM.md`, `docs/WINDOWS_AND_NAVIGATION.md`, `docs/AUTH_AND_SECURITY.md`.
+5. Przed każdym etapem przeczytać `docs/DECISIONS.md`.

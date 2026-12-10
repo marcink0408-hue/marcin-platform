@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MARCIN PLATFORM – Portal główny</title>
+  <link rel="stylesheet" href="../../design-system/css/variables.css" />
+  <link rel="stylesheet" href="../../design-system/css/layout.css" />
+  <link rel="stylesheet" href="../../design-system/css/components.css" />
+  <style>
+    .dashboard { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--ms-spacing-lg); margin-top: var(--ms-spacing-lg); }
+    .muted { color: var(--ms-text-muted); font-size: var(--ms-font-size-xs); }
+    .section-title { font-size: var(--ms-font-size-lg); font-weight: var(--ms-font-weight-semibold); color: var(--ms-text-primary); margin: var(--ms-spacing-xl) 0 var(--ms-spacing-md) 0; }
+    .ai-assistant { position: fixed; bottom: var(--ms-spacing-lg); right: var(--ms-spacing-lg); z-index: var(--ms-z-tooltip); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-topbar" role="banner">
+      <div class="topbar-brand" aria-label="MARCIN PLATFORM">
+        <span class="brand-mark">MP</span>
+        <span>MARCIN PLATFORM</span>
+      </div>
+      <div class="topbar-search" role="search">
+        <span class="search-icon" aria-hidden="true">&#x1F50D;</span>
+        <input type="search" class="search-input" id="globalSearch" placeholder="Globalna wyszukiwarka – aplikacje, instrumenty, karty, notatki, emerytura…" aria-label="Globalna wyszukiwarka" />
+        <button type="button" class="search-clear" id="searchClear" title="Wyczyść" aria-label="Wyczyść wyszukiwarkę">&#215;</button>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="notificationsBtn" aria-label="Powiadomienia" aria-expanded="false">
+          &#x1F514;
+          <span class="visually-hidden">Powiadomienia</span>
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="userProfileBtn" aria-label="Profil użytkownika">
+          Użytkownik
+        </button>
+      </div>
+    </header>
+    <div class="app-body">
+      <nav class="app-sidebar" id="appSidebar" aria-label="Nawigacja główna">
+        <div class="sidebar-header">MENU</div>
+        <button type="button" class="btn btn-ghost btn-sm" id="sidebarToggle" aria-label="Zwiń/rozwiń menu boczne" aria-pressed="false" style="margin: var(--ms-spacing-sm); width: auto; padding: var(--ms-spacing-xs) var(--ms-spacing-sm);">
+          &#x2630;
+        </button>
+        <div class="sidebar-divider"></div>
+        <ul class="sidebar-nav">
+          <li><a href="#" class="sidebar-item active" id="navDashboard"><span class="icon">&#x1F4CA;</span><span class="label">Pulpit</span></a></li>
+          <li><a href="#" class="sidebar-item" id="navApps"><span class="icon">&#x1F3AE;</span><span class="label">Aplikacje</span></a></li>
+          <li class="sidebar-divider"></li>
+          <li><a href="#" class="sidebar-item" id="navMarketStatus"><span class="icon">&#x1F4C8;</span><span class="label">Market Status</span></a></li>
+          <li><a href="#" class="sidebar-item" id="navMarcinDom"><span class="icon">&#x1F3E0;</span><span class="label">MARCIN DOM</span></a></li>
+          <li><a href="#" class="sidebar-item" id="navMonopoly"><span class="icon">&#x1F3B1;</span><span class="label">Monopoly GO – Karty</span></a></li>
+          <li><a href="#" class="sidebar-item" id="navKalkulator"><span class="icon">&#x1F4B0;</span><span class="label">Kalkulator Emerytalny</span></a></li>
+          <li class="sidebar-divider"></li>
+          <li><a href="#" class="sidebar-item" id="navSettings"><span class="icon">&#x2699;</span><span class="label">Ustawienia</span></a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+      <main class="app-main" id="appMain">
+        <h1>Pulpit główny</h1>
+        <p class="muted">Witamy w MARCIN PLATFORM. To fundament ekosystemu – portal z kafelkami aplikacji, globalną wyszukiwarką, asystentem AI i ustawieniami użytkownika.</p>
+
+        <div class="dashboard" role="region" aria-label="Kafelki aplikacji">
+          <a href="#" class="card app-tile app-tile-card" id="tileMarketStatus" aria-label="Otwórz Market Status">
+            <div class="card-body">
+              <div style="font-size: 2rem; line-height: 1;">&#x1F4C8;</div>
+              <h3 class="card-title" style="margin: var(--ms-spacing-md) 0 0 0;">Market Status</h3>
+              <p class="muted">Lista instrumentów i sygnały</p>
+            </div>
+          </a>
+          <a href="#" class="card app-tile app-tile-card" id="tileMarcinDom" aria-label="Otwórz MARCIN DOM">
+            <div class="card-body">
+              <div style="font-size: 2rem; line-height: 1;">&#x1F3E0;</div>
+              <h3 class="card-title" style="margin: var(--ms-spacing-md) 0 0 0;">MARCIN DOM</h3>
+              <p class="muted">Notatnik, dokumenty, OCR, dyktowanie</p>
+            </div>
+          </a>
+          <a href="#" class="card app-tile app-tile-card" id="tileMonopoly" aria-label="Otwórz Monopoly GO – Karty">
+            <div class="card-body">
+              <div style="font-size: 2rem; line-height: 1;">&#x1F3B1;</div>
+              <h3 class="card-title" style="margin: var(--ms-spacing-md) 0 0 0;">Monopoly GO – Karty</h3>
+              <p class="muted">Kolekcja kart i wymiana</p>
+            </div>
+          </a>
+          <a href="#" class="card app-tile app-tile-card" id="tileKalkulator" aria-label="Otwórz Kalkulator Emerytalny">
+            <div class="card-body">
+              <div style="font-size: 2rem; line-height: 1;">&#x1F4B0;</div>
+              <h3 class="card-title" style="margin: var(--ms-spacing-md) 0 0 0;">Kalkulator Emerytalny</h3>
+              <p class="muted">Symulacja kapitału emerytalnego</p>
+            </div>
+          </a>
+          <div class="card app-tile" style="opacity: 0.5; pointer-events: none; border-style: dashed;">
+            <div class="card-body">
+              <div style="font-size: 2rem; line-height: 1; opacity: 0.4;">&#x2B07;</div>
+              <h3 class="card-title" style="margin: var(--ms-spacing-md) 0 0 0; color: var(--ms-text-muted);">Nowa aplikacja</h3>
+              <p class="muted">Miejsce na przyszłe aplikacje</p>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="section-title">Globalna wyszukiwarka</h2>
+        <p class="muted">Przeszukaj wszystkie podłączone aplikacje jednocześnie (dostępne po podłączeniu adapterów danych).</p>
+
+        <div class="section-title">Centralny asystent AI</div>
+        <p class="muted">Asystent dostępny z portalu i aplikacji. Na tym etapie przygotowana architektura – wdrożenie po uzyskaniu zgody na usługi AI.</p>
+
+        <div class="ai-assistant">
+          <button type="button" class="btn btn-primary btn-sm" id="aiAssistantBtn" aria-label="Centralny asystent AI">
+            &#x1F916; Asystent AI
+          </button>
+        </div>
+      </main>
+    </div>
+    <div class="app-windows" id="appWindows"></div>
+  </div>
+  <script>
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const appSidebar = document.getElementById('appSidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    function toggleSidebar() {
+      const isOpen = appSidebar.classList.toggle('open');
+      sidebarToggle.setAttribute('aria-pressed', String(isOpen));
+      sidebarOverlay.classList.toggle('open', isOpen);
+      sidebarOverlay.setAttribute('aria-hidden', String(!isOpen));
+    }
+    sidebarToggle.addEventListener('click', toggleSidebar);
+    sidebarOverlay.addEventListener('click', () => {
+      appSidebar.classList.remove('open');
+      sidebarToggle.setAttribute('aria-pressed', 'false');
+      sidebarOverlay.classList.remove('open');
+      sidebarOverlay.setAttribute('aria-hidden', 'true');
+    });
+    const globalSearch = document.getElementById('globalSearch');
+    const searchClear = document.getElementById('searchClear');
+    searchClear.addEventListener('click', () => {
+      globalSearch.value = '';
+      globalSearch.focus();
+    });
+    globalSearch.addEventListener('focus', () => {
+      // Placeholder na wyniki wyszukiwarki (adaptery danych dodane w kolejnych etapach)
+    });
+  </script>
+</body>
+</html>
