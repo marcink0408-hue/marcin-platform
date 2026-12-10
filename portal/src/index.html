@@ -8,6 +8,89 @@
   <link rel="stylesheet" href="../../design-system/css/layout.css" />
   <link rel="stylesheet" href="../../design-system/css/components.css" />
   <link rel="stylesheet" href="../../design-system/css/ring3d.css" />
+  <!-- Firebase Auth (wspólne SSO dla ekosystemu) – konfiguracja w zmiennech środowiskowych / Firebase Console -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+
+    const firebaseConfig = {
+      apiKey: '__FIREBASE_API_KEY__',
+      authDomain: '__FIREBASE_AUTH_DOMAIN__',
+      projectId: '__FIREBASE_PROJECT_ID__',
+      appId: '__FIREBASE_APP_ID__',
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+
+    window.MARCIN_AUTH = {
+      auth,
+      provider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged,
+      user: null,
+      isAuthenticated: false,
+      listeners: [],
+
+      async signIn() {
+        try {
+          const result = await signInWithPopup(auth, provider);
+          this.user = result.user;
+          this.isAuthenticated = true;
+          this.notifyListeners();
+          return result.user;
+        } catch (err) {
+          console.error('[MARCIN_AUTH] Błąd logowania:', err);
+          throw err;
+        }
+      },
+
+      async signOut() {
+        try {
+          await signOut(auth);
+          this.user = null;
+          this.isAuthenticated = false;
+          this.notifyListeners();
+        } catch (err) {
+          console.error('[MARCIN_AUTH] Błąd wylogowania:', err);
+          throw err;
+        }
+      },
+
+      onAuthStateChanged(callback) {
+        this.listeners.push(callback);
+        return () => {
+          this.listeners = this.listeners.filter((l) => l !== callback);
+        };
+      },
+
+      notifyListeners() {
+        this.listeners.forEach((cb) => cb(this.user));
+      },
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      window.MARCIN_AUTH.user = user;
+      window.MARCIN_AUTH.isAuthenticated = !!user;
+      window.MARCIN_AUTH.notifyListeners();
+      const loginEl = document.getElementById('authLoginBtn');
+      const logoutEl = document.getElementById('authLogoutBtn');
+      const userEl = document.getElementById('authUserDisplay');
+      if (user) {
+        if (loginEl) loginEl.style.display = 'none';
+        if (logoutEl) logoutEl.style.display = 'inline-flex';
+        if (userEl) userEl.textContent = user.displayName || user.email || 'Użytkownik';
+        if (userEl) userEl.style.display = 'inline';
+      } else {
+        if (loginEl) loginEl.style.display = 'inline-flex';
+        if (logoutEl) logoutEl.style.display = 'none';
+        if (userEl) userEl.style.display = 'none';
+      }
+    });
+  </script>
   <style>
     .demo-section { margin-bottom: var(--ms-spacing-xl); }
     .demo-title { font-size: var(--ms-font-size-h2); margin: 0 0 var(--ms-spacing-md) 0; color: var(--ms-text-primary); }
@@ -87,9 +170,13 @@
           <span class="badge dot" style="background-color:var(--ms-error);"></span>
           <span class="visually-hidden">Powiadomienia</span>
         </button>
-        <button type="button" class="btn btn-primary btn-sm" id="userProfileBtn" aria-label="Profil użytkownika">
-          Użytkownik
+        <button type="button" class="btn btn-ghost btn-sm" id="authLoginBtn" aria-label="Zaloguj przez Google (SSO)" style="display:none;">
+          &#x1F464; Zaloguj
         </button>
+        <button type="button" class="btn btn-danger btn-sm" id="authLogoutBtn" aria-label="Wyloguj z całego ekosystemu" style="display:none;">
+          &#x2716; Wyloguj
+        </button>
+        <span id="authUserDisplay" style="display:none; font-size:0.75rem; color:var(--ms-text-muted); margin-left:0.5rem;"></span>
       </div>
     </header>
     <div class="app-body">
@@ -374,6 +461,28 @@
       ringResetBtn.addEventListener('click', () => {
         if (typeof MARCIN_RING3D !== 'undefined') {
           MARCIN_RING3D.resetRing();
+        }
+      });
+    }
+
+    // ── SSO: logowanie / wylogowanie ──
+    const authLoginBtn = document.getElementById('authLoginBtn');
+    const authLogoutBtn = document.getElementById('authLogoutBtn');
+    if (authLoginBtn && typeof window.MARCIN_AUTH !== 'undefined') {
+      authLoginBtn.addEventListener('click', async () => {
+        try {
+          await window.MARCIN_AUTH.signIn();
+        } catch (err) {
+          console.error('[Portal] Błąd logowania SSO:', err);
+        }
+      });
+    }
+    if (authLogoutBtn && typeof window.MARCIN_AUTH !== 'undefined') {
+      authLogoutBtn.addEventListener('click', async () => {
+        try {
+          await window.MARCIN_AUTH.signOut();
+        } catch (err) {
+          console.error('[Portal] Błąd wylogowania SSO:', err);
         }
       });
     }

@@ -63,39 +63,43 @@ const MARCIN_REGISTRY = (function () {
 MARCIN_REGISTRY.register('market-status', {
   title: 'Market Status',
   desc: 'Notowania, sygnały i wykresy rynkowe',
-  url: '../../marcin-apps/market-status/frontend-react/index.html',
+  url: 'https://marcink0408-hue.github.io/market-status/',
   icon: '📈',
   color: '#e32619',
   group: 'trading',
   visible: true,
+  status: 'w_drożeniu', // Ustawione ręcznie po włączeniu GitHub Pages
 });
 
 MARCIN_REGISTRY.register('marcin-dom', {
   title: 'MARCIN DOM',
   desc: 'Notatki, harmonogramy i zarządzanie domem',
-  url: '../../marcin-apps/notatnik-mamy/index.html',
+  url: 'https://marcink0408-hue.github.io/notatnik-mamy/',
   icon: '🏠',
   color: '#388eff',
   group: 'dom',
   visible: true,
+  status: 'w_drożeniu',
 });
 
 MARCIN_REGISTRY.register('monopoly-go-karty', {
   title: 'Monopoly GO – Karty',
   desc: 'Kolekcja kart i albumy',
-  url: '../../marcin-apps/MONOPOLY-GO---KARTY/index.html',
+  url: 'https://marcink0408-hue.github.io/MONOPOLY-GO---KARTY/',
   icon: '🃏',
-  color: '#ffd474',
+  color: '#f0c419',
   group: 'gra',
   visible: true,
+  status: 'w_drożeniu',
 });
 
 MARCIN_REGISTRY.register('kalkulator-emerytalny', {
   title: 'Kalkulator Emerytalny',
   desc: 'Planowanie emerytury i obliczenia ZUS',
-  url: '../../marcin-apps/KALKULATOR-EMERYTALNY/index.html',
+  url: 'https://marcink0408-hue.github.io/KALKULATOR-EMERYTALNY/',
   icon: '💰',
-  color: '#45e18c',
+  color: '#3b82f6',
   group: 'finanse',
   visible: true,
+  status: 'w_drożeniu',
 });

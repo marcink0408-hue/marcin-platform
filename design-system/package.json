@@ -1,0 +1,19 @@
+{
+  "name": "@marcin-platform/design-system",
+  "version": "1.0.0",
+  "description": "Wspólny system wizualny ekosystemu MARCIN PLATFORM",
+  "main": "css/variables.css",
+  "style": "css/variables.css",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/marcink0408-hue/marcin-platform.git"
+  },
+  "license": "PRIVATE",
+  "apps": {
+    "marcin-platform": "1.0.0",
+    "market-status": "1.0.0",
+    "notatnik-mamy": "1.0.0",
+    "MONOPOLY-GO---KARTY": "1.0.0",
+    "KALKULATOR-EMERYTALNY": "1.0.0"
+  }
+}
