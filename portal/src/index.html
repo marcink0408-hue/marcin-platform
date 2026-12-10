@@ -3,15 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MARCIN PLATFORM – Portal główny</title>
+  <title>MARCIN PLATFORM – Design System Demo</title>
   <link rel="stylesheet" href="../../design-system/css/variables.css" />
   <link rel="stylesheet" href="../../design-system/css/layout.css" />
   <link rel="stylesheet" href="../../design-system/css/components.css" />
   <style>
-    .dashboard { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--ms-spacing-lg); margin-top: var(--ms-spacing-lg); }
+    .demo-section { margin-bottom: var(--ms-spacing-xl); }
+    .demo-title { font-size: var(--ms-font-size-h2); margin: 0 0 var(--ms-spacing-md) 0; color: var(--ms-text-primary); }
+    .demo-subtitle { font-size: var(--ms-font-size-sm); color: var(--ms-text-muted); margin-bottom: var(--ms-spacing-lg); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--ms-spacing-md); }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--ms-spacing-md); }
     .muted { color: var(--ms-text-muted); font-size: var(--ms-font-size-xs); }
-    .section-title { font-size: var(--ms-font-size-lg); font-weight: var(--ms-font-weight-semibold); color: var(--ms-text-primary); margin: var(--ms-spacing-xl) 0 var(--ms-spacing-md) 0; }
-    .ai-assistant { position: fixed; bottom: var(--ms-spacing-lg); right: var(--ms-spacing-lg); z-index: var(--ms-z-tooltip); }
+    .code { background: var(--ms-bg-sidebar-hover); padding: var(--ms-spacing-xs) var(--ms-spacing-sm); border-radius: var(--ms-border-radius-sm); font-family: ui-monospace, SFMono-Regular, monospace; font-size: var(--ms-font-size-xs); color: var(--ms-text-secondary); }
   </style>
 </head>
 <body>
@@ -29,6 +32,7 @@
       <div class="topbar-actions">
         <button type="button" class="btn btn-ghost btn-sm" id="notificationsBtn" aria-label="Powiadomienia" aria-expanded="false">
           &#x1F514;
+          <span class="badge dot" style="background-color:var(--ms-error);"></span>
           <span class="visually-hidden">Powiadomienia</span>
         </button>
         <button type="button" class="btn btn-primary btn-sm" id="userProfileBtn" aria-label="Profil użytkownika">
@@ -44,7 +48,7 @@
         </button>
         <div class="sidebar-divider"></div>
         <ul class="sidebar-nav">
-          <li><a href="#" class="sidebar-item active" id="navDashboard"><span class="icon">&#x1F4CA;</span><span class="label">Pulpit</span></a></li>
+          <li><a href="#demo" class="sidebar-item active" id="navDemo"><span class="icon">&#x1F4CA;</span><span class="label">Demo DS</span></a></li>
           <li><a href="#" class="sidebar-item" id="navApps"><span class="icon">&#x1F3AE;</span><span class="label">Aplikacje</span></a></li>
           <li class="sidebar-divider"></li>
           <li><a href="#" class="sidebar-item" id="navMarketStatus"><span class="icon">&#x1F4C8;</span><span class="label">Market Status</span></a></li>
@@ -57,58 +61,192 @@
       </nav>
       <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
       <main class="app-main" id="appMain">
-        <h1>Pulpit główny</h1>
-        <p class="muted">Witamy w MARCIN PLATFORM. To fundament ekosystemu – portal z kafelkami aplikacji, globalną wyszukiwarką, asystentem AI i ustawieniami użytkownika.</p>
+        <h1 class="demo-title">Design System – Komponenty</h1>
+        <p class="demo-subtitle">Interaktywna demonstracja wspólnego systemu dla aplikacji MARCIN PLATFORM.</p>
 
-        <div class="dashboard" role="region" aria-label="Kafelki aplikacji">
-          <a href="#" class="card app-tile app-tile-card" id="tileMarketStatus" aria-label="Otwórz Market Status">
-            <div class="card-body">
-              <div style="font-size: 2rem; line-height: 1;">&#x1F4C8;</div>
-              <h3 class="card-title" style="margin: var(--ms-spacing-md) 0 0 0;">Market Status</h3>
-              <p class="muted">Lista instrumentów i sygnały</p>
+        <section class="demo-section" id="demo-cards">
+          <h2 class="demo-title">Karty</h2>
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-body">
+                <div class="card-title">Karta domyślna</div>
+                <p class="muted">Zawartość karty w ciemnym motywie.</p>
+              </div>
             </div>
-          </a>
-          <a href="#" class="card app-tile app-tile-card" id="tileMarcinDom" aria-label="Otwórz MARCIN DOM">
-            <div class="card-body">
-              <div style="font-size: 2rem; line-height: 1;">&#x1F3E0;</div>
-              <h3 class="card-title" style="margin: var(--ms-spacing-md) 0 0 0;">MARCIN DOM</h3>
-              <p class="muted">Notatnik, dokumenty, OCR, dyktowanie</p>
+            <div class="card card-bordered">
+              <div class="card-body">
+                <div class="card-title">Karta z obramowaniem</div>
+                <p class="muted">Wersja z widoczną ramką.</p>
+              </div>
             </div>
-          </a>
-          <a href="#" class="card app-tile app-tile-card" id="tileMonopoly" aria-label="Otwórz Monopoly GO – Karty">
-            <div class="card-body">
-              <div style="font-size: 2rem; line-height: 1;">&#x1F3B1;</div>
-              <h3 class="card-title" style="margin: var(--ms-spacing-md) 0 0 0;">Monopoly GO – Karty</h3>
-              <p class="muted">Kolekcja kart i wymiana</p>
-            </div>
-          </a>
-          <a href="#" class="card app-tile app-tile-card" id="tileKalkulator" aria-label="Otwórz Kalkulator Emerytalny">
-            <div class="card-body">
-              <div style="font-size: 2rem; line-height: 1;">&#x1F4B0;</div>
-              <h3 class="card-title" style="margin: var(--ms-spacing-md) 0 0 0;">Kalkulator Emerytalny</h3>
-              <p class="muted">Symulacja kapitału emerytalnego</p>
-            </div>
-          </a>
-          <div class="card app-tile" style="opacity: 0.5; pointer-events: none; border-style: dashed;">
-            <div class="card-body">
-              <div style="font-size: 2rem; line-height: 1; opacity: 0.4;">&#x2B07;</div>
-              <h3 class="card-title" style="margin: var(--ms-spacing-md) 0 0 0; color: var(--ms-text-muted);">Nowa aplikacja</h3>
-              <p class="muted">Miejsce na przyszłe aplikacje</p>
+            <div class="card card-highlight">
+              <div class="card-body">
+                <div class="card-title">Karta akcent</div>
+                <p class="muted">Wyróżniona karta akcentu.</p>
+              </div>
             </div>
           </div>
-        </div>
+        </section>
 
-        <h2 class="section-title">Globalna wyszukiwarka</h2>
-        <p class="muted">Przeszukaj wszystkie podłączone aplikacje jednocześnie (dostępne po podłączeniu adapterów danych).</p>
+        <section class="demo-section" id="demo-buttons">
+          <h2 class="demo-title">Przyciski</h2>
+          <div class="grid-3">
+            <button class="btn btn-primary">Primary</button>
+            <button class="btn btn-secondary">Secondary</button>
+            <button class="btn btn-ghost">Ghost</button>
+            <button class="btn btn-danger">Danger</button>
+            <button class="btn btn-success">Success</button>
+            <button class="btn btn-primary btn-sm">Primary (mały)</button>
+            <button class="btn btn-primary" disabled>Disabled</button>
+          </div>
+          <p class="muted">Klasy: .btn, .btn-primary, .btn-secondary, .btn-ghost, .btn-danger, .btn-success, .btn-sm, .btn-lg</p>
+        </section>
 
-        <div class="section-title">Centralny asystent AI</div>
-        <p class="muted">Asystent dostępny z portalu i aplikacji. Na tym etapie przygotowana architektura – wdrożenie po uzyskaniu zgody na usługi AI.</p>
+        <section class="demo-section" id="demo-badges">
+          <h2 class="demo-title">Badges i statusy</h2>
+          <div class="grid-3">
+            <span class="badge badge-default">Domyślny</span>
+            <span class="badge badge-success">Sukces</span>
+            <span class="badge badge-warning">Ostrzeżenie</span>
+            <span class="badge badge-error">Błąd</span>
+            <span class="badge badge-info">Info</span>
+            <span class="badge badge-success dot" title="Aktywny"></span>
+            <span class="badge badge-error dot" title="Nieaktywny"></span>
+          </div>
+          <div style="margin-top: var(--ms-spacing-md);">
+            <div class="status-indicator success"><span class="dot"></span><span>LONG (zielony)</span></div>
+            <div class="status-indicator error" style="margin-top: var(--ms-spacing-xs);"><span class="dot"></span><span>SHORT (czerwony)</span></div>
+            <div class="status-indicator warning" style="margin-top: var(--ms-spacing-xs);"><span class="dot"></span><span>OBSERWUJ (bursztyn)</span></div>
+            <div class="status-indicator info" style="margin-top: var(--ms-spacing-xs);"><span class="dot"></span><span>Info (niebieski)</span></div>
+          </div>
+          <p class="muted">Kolory z Market Status: #45e18c (sukces), #ffd474 (ostrzeżenie), #ff5147 (błąd), #388eff (info)</p>
+        </section>
 
-        <div class="ai-assistant">
-          <button type="button" class="btn btn-primary btn-sm" id="aiAssistantBtn" aria-label="Centralny asystent AI">
-            &#x1F916; Asystent AI
-          </button>
-        </div>
+        <section class="demo-section" id="demo-tables">
+          <h2 class="demo-title">Tabele</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Instrument</th>
+                  <th>Kierunek</th>
+                  <th>Cena</th>
+                  <th>Zmiana</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>EUR/USD</td>
+                  <td><span class="badge badge-success dot"></span> LONG</td>
+                  <td>1.0852</td>
+                  <td class="text-success">+0.12%</td>
+                  <td><span class="badge badge-success">Aktywny</span></td>
+                </tr>
+                <tr>
+                  <td>GBP/USD</td>
+                  <td><span class="badge badge-error dot"></span> SHORT</td>
+                  <td>1.2640</td>
+                  <td class="text-error">-0.08%</td>
+                  <td><span class="badge badge-error">Aktywny</span></td>
+                </tr>
+                <tr>
+                  <td>BTC/USD</td>
+                  <td><span class="badge badge-warning dot"></span> OBSERWUJ</td>
+                  <td>67420.50</td>
+                  <td class="text-warning">+0.00%</td>
+                  <td><span class="badge badge-warning">Oczekuje</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="muted">Klasy: .table, .table-wrap, .text-success, .text-warning, .text-error</p>
+        </section>
+
+        <section class="demo-section" id="demo-forms">
+          <h2 class="demo-title">Formularze</h2>
+          <form class="form" style="max-width: 400px;">
+            <div class="form-group" style="margin-bottom: var(--ms-spacing-md);">
+              <label class="form-label" for="demoEmail">E-mail</label>
+              <input type="email" class="form-input" id="demoEmail" placeholder="nazwa@domena.pl" />
+            </div>
+            <div class="form-group" style="margin-bottom: var(--ms-spacing-md);">
+              <label class="form-label" for="demoPass">Hasło</label>
+              <input type="password" class="form-input" id="demoPass" placeholder="••••••••" />
+            </div>
+            <div class="form-group" style="margin-bottom: var(--ms-spacing-md);">
+              <label class="form-label" for="demoSelect">Instrument</label>
+              <select class="form-select" id="demoSelect">
+                <option>EUR/USD</option>
+                <option>GBP/USD</option>
+                <option>BTC/USD</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom: var(--ms-spacing-md);">
+              <label class="form-label" for="demoArea">Uwagi</label>
+              <textarea class="form-textarea" id="demoArea" rows="3" placeholder="Wpisz uwagi…"></textarea>
+            </div>
+            <div class="form-group" style="margin-bottom: var(--ms-spacing-md);">
+              <label class="form-checkbox">
+                <input type="checkbox" /> Akceptuję regulamin
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary">Zapisz</button>
+          </form>
+          <p class="muted">Klasy: .form, .form-group, .form-label, .form-input, .form-select, .form-textarea, .form-checkbox</p>
+        </section>
+
+        <section class="demo-section" id="demo-search">
+          <h2 class="demo-title">Wyszukiwarka</h2>
+          <div style="max-width: 400px;">
+            <div class="search-input-wrap" style="position: relative; display: inline-block; width: 100%;">
+              <span class="icon icon-sm" style="position: absolute; left: var(--ms-spacing-sm); top: 50%; transform: translateY(-50%); color: var(--ms-text-muted);">&#x1F50D;</span>
+              <input type="search" class="search-input" id="demoSearch" placeholder="Szukaj instrumentów, notatek, aplikacji…" style="padding-left: 2.5rem;" />
+              <button type="button" class="search-clear" id="demoSearchClear" title="Wyczyść" style="position: absolute; right: var(--ms-spacing-sm); top: 50%; transform: translateY(-50%);">&#215;</button>
+            </div>
+            <div id="demoSearchResults" style="margin-top: var(--ms-spacing-sm); font-size: var(--ms-font-size-xs); color: var(--ms-text-muted);"></div>
+          </div>
+          <p class="muted">Komponent wyszukiwarki z przyciskiem czyszczenia (działa lokalnie, bez adaptera danych).</p>
+        </section>
+
+        <section class="demo-section" id="demo-notifications">
+          <h2 class="demo-title">Powiadomienia</h2>
+          <div class="grid-3">
+            <button class="btn btn-primary btn-sm" onclick="showNotify('success')">Sukces</button>
+            <button class="btn btn-warning btn-sm" onclick="showNotify('warning')">Ostrzeżenie</button>
+            <button class="btn btn-error btn-sm" onclick="showNotify('error')">Błąd</button>
+            <button class="btn btn-info btn-sm" onclick="showNotify('info')">Info</button>
+          </div>
+          <div id="notifyContainer" style="position: fixed; top: var(--ms-spacing-lg); right: var(--ms-spacing-lg); z-index: var(--ms-z-tooltip); display: flex; flex-direction: column; gap: var(--ms-spacing-sm);"></div>
+          <p class="muted">Powiadomienia pojawiają się w prawym górnym rogu i znika po 4 sekundach.</p>
+        </section>
+
+        <section class="demo-section" id="demo-context-menu">
+          <h2 class="demo-title">Menu kontekstowe</h2>
+          <div style="width: 200px; height: 150px; background: var(--ms-bg-card); border: 1px solid var(--ms-border-color); border-radius: var(--ms-border-radius); display: flex; align-items: center; justify-content: center; cursor: context-menu;" id="ctxTarget" oncontextmenu="showContextMenu(event); return false;">
+            Kliknij PPM
+          </div>
+          <div class="context-menu" id="ctxMenu">
+            <button class="context-menu-item" onclick="ctxAction('Zobacz szczegóły')">Zobacz szczegóły</button>
+            <button class="context-menu-item" onclick="ctxAction('Edytuj')">Edytuj</button>
+            <button class="context-menu-item" onclick="ctxAction('Usuń')">Usuń</button>
+            <div class="context-menu-divider"></div>
+            <button class="context-menu-item" onclick="ctxAction('Zamknij')">Zamknij</button>
+          </div>
+          <p class="muted">Menu kontekstowe pojawia się po kliknięciu prawym przyciskiem myszy.</p>
+        </section>
+
+        <section class="demo-section" id="demo-windows">
+          <h2 class="demo-title">System okien i paneli szczegółowych</h2>
+          <div class="grid-3">
+            <button class="btn btn-primary btn-sm" onclick="openWindow('win1', 'Szczegóły instrumentu EUR/USD')">Otwórz okno 1</button>
+            <button class="btn btn-primary btn-sm" onclick="openWindow('win2', 'Panel notatek – MARCIN DOM')">Otwórz okno 2</button>
+            <button class="btn btn-primary btn-sm" onclick="openWindow('win3', 'Kolekcja kart – Monopoly GO')">Otwórz okno 3</button>
+            <button class="btn btn-danger btn-sm" onclick="closeAllWindows()">Zamknij wszystkie</button>
+          </div>
+          <p class="muted">Okna można przesuwać, maksymalizować, zamykać. Obsługa klawiatury: ESC zamyka aktywne okno.</p>
+        </section>
+
       </main>
     </div>
     <div class="app-windows" id="appWindows"></div>
@@ -136,8 +274,150 @@
       globalSearch.value = '';
       globalSearch.focus();
     });
-    globalSearch.addEventListener('focus', () => {
-      // Placeholder na wyniki wyszukiwarki (adaptery danych dodane w kolejnych etapach)
+
+    // ── Wyszukiwarka demo ───
+    const demoSearch = document.getElementById('demoSearch');
+    const demoSearchClear = document.getElementById('demoSearchClear');
+    const demoSearchResults = document.getElementById('demoSearchResults');
+    const demoItems = ['EUR/USD', 'GBP/USD', 'BTC/USD', 'Notatnik', 'Kalkulator emerytalny', 'Market Status', 'Monopoly GO – Karty'];
+    demoSearchClear.addEventListener('click', () => {
+      demoSearch.value = '';
+      demoSearchResults.textContent = '';
+      demoSearch.focus();
+    });
+    demoSearch.addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      if (!q) { demoSearchResults.textContent = ''; return; }
+      const matches = demoItems.filter(i => i.toLowerCase().includes(q));
+      demoSearchResults.textContent = matches.length ? 'Znaleziono: ' + matches.join(', ') : 'Brak wyników';
+    });
+
+    // ── Powiadomienia ───
+    const notifyTypes = {
+      success: { bg: 'var(--ms-success)', color: '#0e0d0d' },
+      warning: { bg: 'var(--ms-warning)', color: '#0e0d0d' },
+      error: { bg: 'var(--ms-error)', color: '#fff' },
+      info: { bg: 'var(--ms-info)', color: '#fff' }
+    };
+    const notifyLabels = { success: 'Operacja zakończona sukcesem', warning: 'Uwaga – sprawdź dane', error: 'Wystąpił błąd', info: 'Informacja systemowa' };
+    function showNotify(type) {
+      const container = document.getElementById('notifyContainer');
+      const n = document.createElement('div');
+      n.style.padding = 'var(--ms-spacing-sm) var(--ms-spacing-md)';
+      n.style.borderRadius = 'var(--ms-border-radius)';
+      n.style.background = notifyTypes[type].bg;
+      n.style.color = notifyTypes[type].color;
+      n.style.fontSize = 'var(--ms-font-size-sm)';
+      n.style.fontWeight = 'var(--ms-font-weight-medium)';
+      n.style.boxShadow = 'var(--ms-shadow-md)';
+      n.style.animation = 'slideIn 0.3s ease-out';
+      n.textContent = notifyLabels[type];
+      container.appendChild(n);
+      setTimeout(() => {
+        n.style.opacity = '0';
+        n.style.transition = 'opacity 0.3s';
+        setTimeout(() => n.remove(), 300);
+      }, 4000);
+    }
+
+    // ── Menu kontekstowe ───
+    const ctxMenu = document.getElementById('ctxMenu');
+    function showContextMenu(e) {
+      ctxMenu.style.left = e.clientX + 'px';
+      ctxMenu.style.top = e.clientY + 'px';
+      ctxMenu.classList.add('open');
+    }
+    function ctxAction(action) {
+      alert('Wyrano: ' + action);
+      ctxMenu.classList.remove('open');
+    }
+    document.addEventListener('click', () => { ctxMenu.classList.remove('open'); });
+    document.addEventListener('contextmenu', (e) => {
+      if (!e.target.closest('#ctxTarget')) ctxMenu.classList.remove('open');
+    });
+
+    // ── System okien ───
+    const windowsContainer = document.getElementById('appWindows');
+    let windows = {};
+    let activeWindow = null;
+    let zCounter = 1100;
+
+    function openWindow(id, title) {
+      if (windows[id]) { bringToFront(id); return; }
+      const win = document.createElement('div');
+      win.id = id;
+      win.className = 'app-window';
+      win.style.left = (50 + Object.keys(windows).length * 30) + 'px';
+      win.style.top = (50 + Object.keys(windows).length * 30) + 'px';
+      win.style.width = '420px';
+      win.style.zIndex = ++zCounter;
+      win.innerHTML =
+        '<div class="app-window-header" id="header-' + id + '">' +
+        '  <span class="app-window-title">' + title + '</span>' +
+        '  <div class="app-window-controls">' +
+        '    <button class="btn btn-ghost btn-sm" onclick="toggleMax(\'' + id + '\')" title="Maksymalizuj">&#x2732;</button>' +
+        '    <button class="btn btn-ghost btn-sm" onclick="closeWindow(\'' + id + '\')" title="Zamknij">&#215;</button>' +
+        '  </div>' +
+        '</div>' +
+        '<div class="app-window-body" style="padding: var(--ms-spacing-md);">' +
+        '  <p class="muted">To jest przykładowe okno szczegółowe: <strong>' + title + '</strong></p>' +
+        '  <p class="muted">Można je przesuwać (nagłówek), maksymalizować i zamykać.</p>' +
+        '  <button class="btn btn-primary btn-sm" onclick="closeWindow(\'' + id + '\')" style="margin-top: var(--ms-spacing-md);">Zamknij</button>' +
+        '</div>';
+      windowsContainer.appendChild(win);
+      windows[id] = { el: win, maximized: false, origStyle: {} };
+      makeDraggable(win, document.getElementById('header-' + id));
+      bringToFront(id);
+    }
+
+    function bringToFront(id) {
+      windows[id].el.style.zIndex = ++zCounter;
+      activeWindow = id;
+    }
+
+    function closeWindow(id) {
+      const w = windows[id];
+      if (w) { w.el.remove(); delete windows[id]; if (activeWindow === id) activeWindow = null; }
+    }
+
+    function closeAllWindows() {
+      Object.keys(windows).forEach(id => closeWindow(id));
+    }
+
+    function toggleMax(id) {
+      const w = windows[id];
+      if (!w) return;
+      const win = w.el;
+      if (!w.maximized) {
+        w.origStyle = { width: win.style.width, top: win.style.top, left: win.style.left };
+        win.style.top = '0'; win.style.left = '0'; win.style.width = '100%';
+        win.style.height = 'calc(100vh - var(--ms-topbar-height))';
+      } else {
+        win.style.width = w.origStyle.width; win.style.top = w.origStyle.top; win.style.left = w.origStyle.left; win.style.height = '';
+      }
+      w.maximized = !w.maximized;
+    }
+
+    function makeDraggable(win, handle) {
+      let isDragging = false, startX, startY, startLeft, startTop;
+      handle.style.cursor = 'move';
+      handle.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        startX = e.clientX; startY = e.clientY;
+        startLeft = parseFloat(win.style.left || '0'); startTop = parseFloat(win.style.top || '0');
+        bringToFront(win.id);
+        e.preventDefault();
+      });
+      document.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        win.style.left = (startLeft + e.clientX - startX) + 'px';
+        win.style.top = (startTop + e.clientY - startY) + 'px';
+      });
+      document.addEventListener('mouseup', () => { isDragging = false; });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activeWindow) { closeWindow(activeWindow); }
     });
   </script>
 </body>
