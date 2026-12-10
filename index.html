@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>MARCIN PLATFORM – Pulpit</title>
+  <meta name="description" content="Centralny punkt dostępu do ekosystemu MARCIN PLATFORM. Wspólne logowanie (SSO), nawigacja między aplikacjami, ustawienia i powiadomienia." />
+
+  <link rel="stylesheet" href="design-system/css/variables.css" />
+  <link rel="stylesheet" href="design-system/css/layout.css" />
+  <link rel="stylesheet" href="design-system/css/components.css" />
+  <link rel="stylesheet" href="design-system/css/ring3d.css" />
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+
+    const firebaseConfig = {
+      apiKey: '',
+      authDomain: '',
+      projectId: '',
+      appId: '',
+    };
+
+    function isConfigured(value) {
+      return !!value && !String(value).startsWith('__') && !String(value).includes('PLACEHOLDER');
+    }
+
+    const hasFirebaseConfig = !!(firebaseConfig.apiKey && firebaseConfig.authDomain && firebaseConfig.projectId && firebaseConfig.appId)
+      && (isConfigured(firebaseConfig.apiKey) && isConfigured(firebaseConfig.authDomain) && isConfigured(firebaseConfig.projectId) && isConfigured(firebaseConfig.appId));
+
+    let auth = null;
+    if (hasFirebaseConfig) {
+      const fApp = initializeApp(firebaseConfig);
+      auth = getAuth(fApp);
+    }
+
+    window.MARCIN_AUTH = {
+      auth,
+      hasFirebaseConfig,
+      user: null,
+      isAuthenticated: false,
+      idToken: null,
+      listeners: [],
+
+      async signIn() {
+        if (!auth) throw new Error('Firebase Auth nie jest skonfigurowany.');
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        const result = await signInWithPopup(auth, provider);
+        this.user = result.user;
+        this.isAuthenticated = true;
+        try { this.idToken = await result.user.getIdToken(); } catch (e) { this.idToken = null; }
+        this.notifyListeners();
+        return result.user;
+      },
+
+      async signOut() {
+        if (!auth) throw new Error('Firebase Auth nie jest skonfigurowany.');
+        await signOut(auth);
+        this.user = null;
+        this.isAuthenticated = false;
+        this.idToken = null;
+        this.notifyListeners();
+      },
+
+      onAuthStateChanged(callback) {
+        this.listeners.push(callback);
+        return () => { this.listeners = this.listeners.filter(l => l !== callback); };
+      },
+
+      notifyListeners() {
+        this.listeners.forEach(cb => cb(this.user));
+      },
+    };
+
+    if (auth) {
+      onAuthStateChanged(auth, (user) => {
+        window.MARCIN_AUTH.user = user;
+        window.MARCIN_AUTH.isAuthenticated = !!user;
+        if (user) {
+          user.getIdToken().then(t => { window.MARCIN_AUTH.idToken = t; }).catch(() => { window.MARCIN_AUTH.idToken = null; });
+        } else {
+          window.MARCIN_AUTH.idToken = null;
+        }
+        window.MARCIN_AUTH.notifyListeners();
+        updateAuthUI();
+      });
+    }
+    function updateAuthUI() {
+      const loginScreen = document.getElementById('loginScreen');
+      const appShell = document.getElementById('appShell');
+      const userDisplay = document.getElementById('authUserDisplay');
+      const configError = document.getElementById('platformConfigError');
+
+      if (!window.MARCIN_AUTH.hasFirebaseConfig) {
+        if (configError) configError.style.display = 'block';
+        if (loginScreen) loginScreen.style.display = 'none';
+        if (appShell) appShell.style.display = 'none';
+        return;
+      }
+
+      if (window.MARCIN_AUTH.isAuthenticated && window.MARCIN_AUTH.user) {
+        if (loginScreen) loginScreen.style.display = 'none';
+        if (appShell) appShell.style.display = 'flex';
+        if (userDisplay) {
+          userDisplay.textContent = window.MARCIN_AUTH.user.displayName || window.MARCIN_AUTH.user.email || 'Użytkownik';
+          userDisplay.style.display = 'inline';
+        }
+      } else {
+        if (loginScreen) loginScreen.style.display = 'flex';
+        if (appShell) appShell.style.display = 'none';
+        if (userDisplay) userDisplay.style.display = 'none';
+      }
+    }
+  </script>
+  <style>
+    :root { --portal-max-width: 1200px; }
+    .desktop { display: flex; flex: 1; overflow: hidden; position: relative; }
+    .ring-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--ms-spacing-xl); overflow-y: auto; }
+    .desktop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--ms-spacing-md); width: 100%; max-width: var(--portal-max-width); margin: 0 auto; }
+    .app-tile.portal { display: flex; flex-direction: column; align-items: center; gap: var(--ms-spacing-sm); padding: var(--ms-spacing-lg) var(--ms-spacing-md); background: var(--ms-bg-card); border: 1px solid var(--ms-border-color); border-radius: var(--ms-border-radius-xl); text-align: center; color: var(--ms-text-primary); text-decoration: none; cursor: pointer; transition: border var(--ms-transition-fast), box-shadow var(--ms-transition-fast), transform var(--ms-transition-fast); height: 100%; }
+    .app-tile.portal:hover { border-color: var(--ms-color-primary); box-shadow: var(--ms-shadow-md); transform: translateY(-2px); }
+    .app-tile.portal .icon { font-size: 3rem; line-height: 1; width: 5rem; height: 5rem; display: grid; place-items: center; border-radius: var(--ms-border-radius-lg); background: var(--ms-bg-sidebar-hover); border: 1px solid var(--ms-border-color); color: var(--ms-color-primary); }
+    .app-tile.portal .title { font-size: var(--ms-font-size-lg); font-weight: var(--ms-font-weight-semibold); }
+    .app-tile.portal .desc { font-size: var(--ms-font-size-xs); color: var(--ms-text-muted); line-height: var(--ms-line-height-relaxed); }
+    .empty-state { text-align: center; color: var(--ms-text-muted); padding: var(--ms-spacing-xl); }
+    .section-label { font-size: var(--ms-font-size-xs); font-weight: var(--ms-font-weight-bold); text-transform: uppercase; letter-spacing: var(--ms-letter-spacing-tight); color: var(--ms-text-muted); margin-bottom: var(--ms-spacing-sm); }
+    .windows-container { position: fixed; inset: 0; pointer-events: none; z-index: var(--ms-z-window-active); }
+    .window-portal { position: absolute; background: var(--ms-bg-window); border: 1px solid var(--ms-border-color); border-radius: var(--ms-border-radius-xl); box-shadow: var(--ms-shadow-window); min-width: 26rem; min-height: 16rem; max-width: 92vw; max-height: 88vh; display: flex; flex-direction: column; z-index: var(--ms-z-window-active); pointer-events: auto; animation: slideIn var(--ms-transition-base); }
+    .window-portal-header { display: flex; align-items: center; justify-content: space-between; padding: var(--ms-spacing-md) var(--ms-spacing-lg); border-bottom: 1px solid var(--ms-border-color); border-top-left-radius: var(--ms-border-radius-xl); border-top-right-radius: var(--ms-border-radius-xl); background: var(--ms-bg-sidebar-hover); cursor: default; touch-action: none; }
+    .window-portal-title { font-size: var(--ms-font-size-lg); font-weight: var(--ms-font-weight-semibold); color: var(--ms-text-primary); flex: 1; }
+    .window-portal-controls { display: flex; gap: var(--ms-spacing-xs); }
+    .window-btn { width: 2rem; height: 2rem; border-radius: var(--ms-border-radius); border: 1px solid var(--ms-border-color); background: var(--ms-bg-card); color: var(--ms-text-secondary); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: var(--ms-font-size-sm); line-height: 1; }
+    .window-btn.close:hover { background: var(--ms-error-bg); color: var(--ms-error); }
+    .window-body { flex: 1; overflow: auto; padding: var(--ms-spacing-lg); background: var(--ms-bg-body); color: var(--ms-text-secondary); }
+  </style>
+</style>
+</head>
+<body class="ms-theme-light">
+  <div id="loginScreen" style="display:none; position:fixed; inset:0; background:var(--ms-bg-body); z-index:9999; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:var(--ms-spacing-xl);">
+    <div class="card" style="max-width:380px; padding:var(--ms-spacing-xl); text-align:center;">
+      <div style="font-size:3.5rem; margin-bottom:var(--ms-spacing-md);">🏛</div>
+      <h1 class="card-title">MARCIN PLATFORM</h1>
+      <p class="text-muted" style="margin-bottom:var(--ms-spacing-lg);">Zaloguj się przez Google, aby uzyskać dostęp do pulpit i wszystkich aplikacji ekosystemu.</p>
+      <div id="platformConfigError" style="color:var(--ms-error); margin-bottom:var(--ms-spacing-md); font-size:var(--ms-font-size-sm); display:none;">
+        Brak konfiguracji Firebase Auth. Skonfiguruj zmienne wg docs/MANUAL_CONFIGURATION.md.
+      </div>
+      <button type="button" id="platformLoginBtn" class="btn btn-primary btn-block" style="width:100%;">Zaloguj przez Google</button>
+      <p style="margin-top:var(--ms-spacing-sm); font-size:var(--ms-font-size-xs); color:var(--ms-text-muted);">Jedno logowanie dla całego ekosystemu MARCIN PLATFORM.</p>
+    </div>
+  </div>
+
+  <div id="appShell" class="app-shell" style="display:none;">
+    <header class="app-topbar">
+      <div class="topbar-brand">
+        <div class="brand-mark">M</div>
+        <div>MARCIN PLATFORM</div>
+      </div>
+      <div class="topbar-search">
+        <div class="search">
+          <input type="text" class="search-input" placeholder="Wyszukaj aplikacje i dane…" aria-label="Wyszukiwarka portalu" />
+          <span class="search-icon" aria-hidden="true">🔍</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="authUserDisplay" style="font-size:var(--ms-font-size-sm); color:var(--ms-text-secondary); display:none; margin-right:var(--ms-spacing-sm);"></span>
+        <button type="button" id="platformLogoutBtn" class="btn btn-danger btn-sm">Wyloguj (wszędzie)</button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <aside class="app-sidebar" id="appSidebar">
+        <div class="sidebar-header">MARCIN</div>
+        <nav class="sidebar-nav" id="sidebarNav"></nav>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-item" id="sidebarSettings" title="Ustawienia">
+          <span class="icon" aria-hidden="true">⚙</span>
+          <span class="label">Ustawienia</span>
+        </div>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-item" id="sidebarApps" title="Aplikacje">
+          <span class="icon" aria-hidden="true">📱</span>
+          <span class="label">Aplikacje</span>
+        </div>
+      </aside>
+
+      <div class="app-main">
+        <div class="desktop">
+          <div class="ring-area" id="ringArea">
+            <div class="section-label">Przejdź do aplikacji</div>
+            <div class="ring-container" id="ringContainer">
+              <div class="ring-core" id="ringCore" title="MARCIN PLATFORM">MARCIN</div>
+              <div class="ring" id="ring"></div>
+              <button type="button" class="ring-open-btn" id="ringOpenBtn">Otwórz aplikację</button>
+            </div>
+            <div class="ring-fallback" id="ringFallback" style="display:none;">
+              <div class="section-label" style="margin-bottom:var(--ms-spacing-md);">Aplikacje (dostępny widok kafelków)</div>
+              <div class="desktop-grid" id="fallbackGrid"></div>
+            </div>
+          </div>
+          <div class="desktop-grid" id="appGrid" style="margin-top:var(--ms-spacing-xl);"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="windows-container" id="windowsContainer"></div>
+    <div class="notifications" id="notifications"></div>
+  </div>
+
+  <script type="module">
+    const MARCIN_REGISTRY = [
+      { id: 'marcin-dom', name: 'MARCIN DOM', icon: '📒', color: '#7B1FA2', url: 'https://notatnik-mamy.web.app', desc: 'Notatnik, budżet, paragony, dokumenty, OCR, multimedia.' },
+      { id: 'market-status', name: 'Market Status', icon: '📈', color: '#e32619', url: 'https://marcin-market-status.web.app', desc: 'Instrumenty, sygnały, wykresy i workspace rynkowe.' },
+      { id: 'monopoly', name: 'Monopoly GO – Karty', icon: '🎲', color: '#f0c419', url: 'https://marcin-monopoly.web.app', desc: 'Kolekcja kart, wyszukiwanie, filtrowanie, OCR i blitze.' },
+      { id: 'kalkulator', name: 'Kalkulator Emerytalny', icon: '💰', color: '#3b82f6', url: 'https://marcin-kalkulator.web.app', desc: 'Warianty emerytalne, symulacje, wyniki i wykresy.' },
+    ];
+
+    const ring = document.getElementById('ring');
+    const ringContainer = document.getElementById('ringContainer');
+    const ringOpenBtn = document.getElementById('ringOpenBtn');
+    const fallbackGrid = document.getElementById('fallbackGrid');
+    const appGrid = document.getElementById('appGrid');
+    let activeSegment = null;
+
+    function renderRing() {
+      ring.innerHTML = '';
+      const n = MARCIN_REGISTRY.length;
+      MARCIN_REGISTRY.forEach((app, i) => {
+        const angle = (i / n) * 360;
+        const seg = document.createElement('div');
+        seg.className = 'ring-segment' + (activeSegment === app.id ? ' active' : '');
+        seg.style.transform = `rotateY(${angle}deg) translateZ(12rem)`;
+        seg.setAttribute('role', 'button');
+        seg.setAttribute('aria-label', 'Otwórz ' + app.name);
+        seg.tabIndex = 0;
+        seg.innerHTML = '<div class="ring-segment-face" style="border-top: 4px solid ' + app.color + ';">' +
+          '<div class="ring-segment-icon" style="color:' + app.color + ';">' + app.icon + '</div>' +
+          '<div class="ring-segment-title">' + app.name + '</div>' +
+          '<div class="ring-segment-accent" style="border-color:' + app.color + ';"></div>' +
+          '</div>';
+        seg.addEventListener('click', () => openApp(app));
+        seg.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') openApp(app); });
+        ring.appendChild(seg);
+      });
+      appGrid.innerHTML = '';
+      fallbackGrid.innerHTML = '';
+      MARCIN_REGISTRY.forEach(app => {
+        const tile = document.createElement('a');
+        tile.className = 'card app-tile portal';
+        tile.href = app.url;
+        tile.target = '_blank';
+        tile.rel = 'noopener noreferrer';
+        tile.innerHTML = '<div class="icon" style="background:' + app.color + '; color:#1a1a2e;">' + app.icon + '</div>' +
+          '<div class="title">' + app.name + '</div>' +
+          '<div class="desc">' + app.desc + '</div>';
+        appGrid.appendChild(tile);
+        const ft = tile.cloneNode(true);
+        ft.className = 'app-tile portal';
+        fallbackGrid.appendChild(ft);
+      });
+    }
+
+    function supports3d() {
+      const el = document.createElement('div');
+      el.style.transform = 'rotateY(10deg)';
+      return el.style.transform !== '';
+    }
+
+    function initRing() {
+      if (!supports3d()) {
+        ringContainer.style.display = 'none';
+        document.getElementById('ringFallback').style.display = 'block';
+        return;
+      }
+      renderRing();
+      let currentAngle = 0;
+      let isDragging = false;
+      let startX = 0;
+      const ringEl = document.getElementById('ring');
+      const startDrag = (x) => { isDragging = true; startX = x; ringEl.style.transition = 'none'; };
+      const drag = (x) => { if (!isDragging) return; const dx = x - startX; currentAngle += dx * 0.4; startX = x; ringEl.style.transform = 'rotateY(' + currentAngle + 'deg)'; };
+      const endDrag = () => { isDragging = false; ringEl.style.transition = 'transform var(--ms-transition-smooth)'; };
+      ringContainer.addEventListener('mousedown', e => startDrag(e.clientX));
+      window.addEventListener('mousemove', e => drag(e.clientX));
+      window.addEventListener('mouseup', endDrag);
+      ringContainer.addEventListener('touchstart', e => startDrag(e.touches[0].clientX), { passive: false });
+      ringContainer.addEventListener('touchmove', e => drag(e.touches[0].clientX), { passive: false });
+      window.addEventListener('touchend', endDrag);
+      ringOpenBtn.addEventListener('click', () => {
+        if (activeSegment) {
+          const app = MARCIN_REGISTRY.find(a => a.id === activeSegment);
+          if (app) openApp(app);
+        }
+      });
+    }
+
+    let selectedAppId = null;
+    function openApp(app) {
+      activeSegment = app.id;
+      selectedAppId = app.id;
+      renderRing();
+      ringContainer.classList.add('split');
+      notify('Otwieram ' + app.name, 'info');
+      const win = window.open(app.url, '_blank', 'noopener,noreferrer');
+      if (!win) {
+        alert('Nie można otworzyć ' + app.name + '. Upewnij się, że przeglądarka zezwala na wyskakujące okna.');
+      }
+    }
+
+    function renderSidebar() {
+      const nav = document.getElementById('sidebarNav');
+      nav.innerHTML = '';
+      const home = document.createElement('div');
+      home.className = 'sidebar-item active';
+      home.innerHTML = '<span class="icon" aria-hidden="true">🏠</span><span class="label">Pulpit</span>';
+      nav.appendChild(home);
+      MARCIN_REGISTRY.forEach(app => {
+        const item = document.createElement('div');
+        item.className = 'sidebar-item';
+        item.innerHTML = '<span class="icon" aria-hidden="true">' + app.icon + '</span><span class="label">' + app.name + '</span>';
+        item.title = 'Otwórz ' + app.name;
+        item.addEventListener('click', () => openApp(app));
+        nav.appendChild(item);
+      });
+    }
+
+    const notifications = document.getElementById('notifications');
+    function notify(msg, type = 'info') {
+      const el = document.createElement('div');
+      el.className = 'notification notification-' + type;
+      el.textContent = msg;
+      el.setAttribute('role', 'alert');
+      el.style.left = '0';
+      el.style.transform = 'translateX(120%)';
+      notifications.appendChild(el);
+      requestAnimationFrame(() => { el.style.transform = 'translateX(0)'; });
+      setTimeout(() => {
+        el.style.transform = 'translateX(120%)';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    const settingsContent = '<div class="settings-panel">' +
+      '<div class="settings-section"><h3>Konto i sesja</h3>' +
+      '<div class="setting-row"><span class="setting-label">Użytkownik</span><span id="settingUser" class="setting-value">—</span></div>' +
+      '<div class="setting-row"><span class="setting-label">E-mail</span><span id="settingEmail" class="setting-value">—</span></div>' +
+      '<div class="setting-row"><span class="setting-label">Sesja SSO</span><span id="settingSession" class="setting-value">aktywna (portal)</span></div>' +
+      '<div class="hint">Pełne SSO między originami wymaga wdrożenia backendu sesji (patrz docs/MANUAL_CONFIGURATION.md i docs/AUTH_AND_SECURITY.md).</div>' +
+      '</div>' +
+      '<div class="settings-section"><h3>Aplikacje ekosystemu</h3>' +
+      '<div class="setting-row"><span class="setting-label">Adresy aplikacji</span><span class="setting-value">ustawione w MARCIN_REGISTRY (index.html)</span></div>' +
+      '<div class="hint">Każda aplikacja to niezależne repozytorium; adresy konfiguruje się ręcznie w dokumentacji wdrożeniowej.</div>' +
+      '</div>' +
+      '<div class="settings-section"><h3>Design system</h3>' +
+      '<div class="setting-row"><span class="setting-label">Wersja</span><span class="setting-value">1.0.0 (design-system/)</span></div>' +
+      '<div class="setting-row"><span class="setting-label">Źródło</span><span class="setting-value">marcin-platform/design-system/css (lokalna kopia)</span></div>' +
+      '</div>' +
+      '<div style="display:flex; gap:var(--ms-spacing-sm); margin-top:var(--ms-spacing-lg);">' +
+      '<button type="button" class="btn btn-secondary" id="closeSettings">Zamknij</button>' +
+      '</div></div>';
+
+    function openSettings() {
+      const container = document.getElementById('windowsContainer');
+      const win = document.createElement('div');
+      win.className = 'window-portal';
+      win.style.left = '50%'; win.style.top = '8vh'; win.style.transform = 'translateX(-50%)';
+      win.style.width = '42rem'; win.style.height = '30rem';
+      win.innerHTML = '<div class="window-portal-header">' +
+        '<div class="window-portal-title">Ustawienia MARCIN PLATFORM</div>' +
+        '<div class="window-portal-controls"><button type="button" class="window-btn close" aria-label="Zamknij">✕</button></div>' +
+        '</div><div class="window-body">' + settingsContent + '</div>';
+      container.appendChild(win);
+      win.querySelector('.window-btn.close').addEventListener('click', () => win.remove());
+      document.getElementById('closeSettings').addEventListener('click', () => win.remove());
+      const u = window.MARCIN_AUTH.user;
+      document.getElementById('settingUser').textContent = u ? (u.displayName || u.email) : '—';
+      document.getElementById('settingEmail').textContent = u ? (u.email || '—') : '—';
+    }
+
+    document.getElementById('sidebarSettings').addEventListener('click', openSettings);
+
+    document.getElementById('platformLoginBtn').addEventListener('click', async () => {
+      try { await window.MARCIN_AUTH.signIn(); } catch (err) { alert('Błąd logowania: ' + err.message); }
+    });
+    document.getElementById('platformLogoutBtn').addEventListener('click', async () => {
+      try {
+        await window.MARCIN_AUTH.signOut();
+        notify('Wylogowano z całego ekosystemu.', 'info');
+      } catch (err) { alert('Błąd wylogowania: ' + err.message); }
+    });
+
+    renderSidebar();
+    initRing();
+
+    window.MARCIN_AUTH.onAuthStateChanged((user) => {
+      if (!user) {
+        document.getElementById('appShell').style.display = 'none';
+        document.getElementById('loginScreen').style.display = 'flex';
+      }
+    });
+  </script>
+</body>
+</html>

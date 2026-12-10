@@ -1,53 +1,82 @@
-# AUTH_AND_SECURITY – LOGOWANIE, UPRAWNIENIA I BEZPIECZEŃSTWO
+# Bezpieczeństwo i uwierzytelnianie – MARCIN PLATFORM
 
-## 1. Model uwierzytelniania
+## Zasady wspólne (wszystkie bazy)
 
-- **Jedno logowanie dla całego ekosystemu** – użytkownik loguje się raz w portalu głównym i otrzymuje dostęp do wszystkich uprawnionych aplikacji bez ponownego logowania (docelowo SSO).
-- Portal prowadzi własną bazę użytkowników, haseł (haszowanych), sesji i tokenów.
-- Po zalogowaniu użytkownik otrzymuje token dostępu (np. JWT), przekazywany do aplikacji i asystenta AI w zakresie przyznanych uprawnień.
-- Na tym etapie nie wdrażamy zewnętrznych dostawców tożsamości (Google, Microsoft, itp.) bez zgody użytkownika.
+- Domyślna odmowa dostępu – brak reguły `.read: true` ani `.write: true`.
+- Ochrona odczytu i zapisu po stronie źródła danych (reguły Firebase Realtime Database).
+- Brak możliwości obejścia zabezpieczeń przez bezpośrednie wywołanie API.
+- Brak sekretów w kodzie frontendowym (prawdziwe klucze Firebase zastąpione placeholderami).
+- Uprawnienia weryfikowane po stronie bazy, nie wyłącznie w JavaScript frontendu.
+- Stały identyfikator właściciela (adres e-mail w tokenach Firebase Auth) w regułach baz.
 
-## 2. Uprawnienia i kontrola dostępu
+## Reguły baz (wdrożone w plikach `database.rules.json`)
 
-- Uprawnienia nadawane są **per użytkownik i per aplikacja**.
-- Użytkownik może mieć dostęp do niektórych aplikacji, a do innych nie.
-- Każda aplikacja definiuje własne zasoby i operacje (np. Market Status: odczyt instrumentów; MARCIN DOM: odczyt notatek; MONOPOLY GO: odczyt kart).
-- Portal i asystent AI uzyskują dostęp do danych aplikacji tylko za pośrednictwem API aplikacji i tylko w zakresie uprawnień użytkownika.
-- **Asystent AI nie ma automatycznego dostępu do wszystkich baz tylko dlatego, że działa w jednym portalu.** Każde zapytanie asystenta jest filtrowane przez uprawnienia użytkownika i aplikacji źródłowej.
+### notatnik-mamy (MARCIN DOM)
+Projekt Firebase: `marcin-dom`; URL RTDB: `https://marcin-dom-default-rtdb.europe-west1.firebasedatabase.app`; ścieżka: `notatnik_mamy`.
+Wszystkie dane (notatki, budżet, paragony, dokumenty, media, ustawienia, czat, pliki) znajdują się pod jednym węzłem `notatnik_mamy`, więc reguła właściciela na tym węźle pokrywa wszystkie kolekcje:
+```json
+{
+  "rules": {
+    "notatnik_mamy": {
+      ".read": "auth != null && auth.token.email === 'marcink0408@gmail.com'",
+      ".write": "auth != null && auth.token.email === 'marcink0408@gmail.com'"
+    }
+  }
+}
+```
+Zachowano istniejący mechanizm (sprawdzanie e-maila właściciela w regułach). Placeholder `'TWÓJ_ADRES_EMAIL_WŁAŚCICIELA'` zastąpiony prawdziwym adresem właściciela.
 
-## 3. Bezpieczna komunikacja aplikacji z portalem
+### Monopoly GO – Karty
+Projekt `monopoly-go-c374f`, ścieżka `marvel_album`.
+Naprawiona luka: wcześniej `.read: auth != null` i `.write: auth != null` na węźle `marvel_album` przyznawały dostęp KAŻDEMU zalogowanemu użytkownikowi; reguła `$uid` była nieskuteczna, ponieważ reguły Firebase kaskadują w dół i rodzica nie można cofnąć w dziecku. Dane nie posiadają pola `uid` (tylko `account`), więc zabezpieczenie oparte jest na e-mailu właściciela:
+```json
+{
+  "rules": {
+    "marvel_album": {
+      ".read": "auth != null && auth.token.email === 'marcink0408@gmail.com'",
+      ".write": "auth != null && auth.token.email === 'marcink0408@gmail.com'"
+    }
+  }
+}
+```
 
-- Komunikacja aplikacji z portalem odbywa się przez API aplikacji (REST) chronione tokenem dostępu.
-- Token jest wysyłane w nagłówku `Authorization: Bearer <token>`.
-- Aplikacje weryfikują token z portalu (np. przez wspólny klucz publiczny lub endpoint weryfikacji portalu).
-- **Klucze API, hasła i sekrety nigdy nie są umieszczane w kodzie frontendowym.** Przechowywane są po stronie serwera portalu lub w bezpiecznym magazynie zmiennych środowiskowych.
-- CORS skonfigurowany per aplikacja, tylko dla zaufanych originów portalu.
+### Kalkulator Emerytalny
+Projekt `monopoly-go-c374f`, ścieżka `kalkulator_emerytalny_warianty`.
+Analogiczna naprawa. Dane posiadają pole `user` (nazwa), nie `uid`, więc reguła oparta na e-mailu właściciela:
+```json
+{
+  "rules": {
+    "kalkulator_emerytalny_warianty": {
+      ".read": "auth != null && auth.token.email === 'marcink0408@gmail.com'",
+      ".write": "auth != null && auth.token.email === 'marcink0408@gmail.com'"
+    }
+  }
+}
+```
 
-## 4. Co nie wolno robić (bezpieczeństwo)
+### Market Status
+Dane rynkowe (pliki JSON w `output/` / `data/`) są publiczne i mogą być pobierane bezpośrednio – nie zawierają danych prywatnych. Prywatne ustawienia użytkownika (kapitał, ryzyko) przechowywane są wyłącznie w `localStorage` przeglądarki i nie są publikowane. Aplikacja nie używa Firebase Realtime Database do danych użytkownika.
 
-| Zasada | Opis |
-|--------|------|
-| Brak sekretów w frontendzie | Klucze API, hasła, tokeny serwerowe nie trafiają do kodu JavaScript / HTML dostępnego po stronie klienta. |
-| Nie osłabiamy zabezpieczeń | Nie zmieniamy istniejących mechanizmów logowania ani baz danych aplikacji (`market-status`, `notatnik-mamy`, `KALKULATOR-EMERYTALNY`, `MONOPOLY-GO---KARTY`). |
-| Nie przejmujemy baz aplikacji | Portal nie ma bezpośredniego zapisu do baz danych istniejących aplikacji. Dane pobierane są przez API/adaptery. |
-| Brak nieuzasadnionego dostępu AI | Asystent AI uzyskuje dostęp do danych tylko w zakresie uprawnień użytkownika i aplikacji. |
-| Brak płatnych usług bez zgody | Nie wprowadzamy płatnych usług uwierzytelniania ani bezpieczeństwa bez zgody użytkownika. |
+## Sekrety
+Prawdziwe klucze Firebase (`apiKey`, `authDomain`, `databaseURL`, `projectId`, `appId`) zostały usunięte z publicznych plików `index.html` (MONOPOLY, KALKULATOR) i zastąpione pustymi placeholderami. Konfiguracja musi zostać uzupełniona ręcznie (patrz `docs/MANUAL_CONFIGURATION.md`).
 
-## 5. Sesje i wylogowanie
+## Architektura SSO
 
-- Sesja utrzymywana w portalu (cookie lub localStorage, zależnie od wdrożenia).
-- Wylogowanie z portalu unieważnia token i sesję we wszystkich podłączonych aplikacjach.
-- Timeout sesji konfigurowalny; po upływie czasu bez aktywności użytkownik jest wylogowywany i musi zalogować się ponownie.
+1. Centralne logowanie Google w portalu MARCIN PLATFORM (Firebase Auth).
+2. Portal ustanawia sesję przez niezależny backend SSO (`marcin-platform/sso-backend`): weryfikuje token ID Firebase, wystawia ciasteczko sesji `marcin_session` (`HttpOnly`, `Secure`, `SameSite=None`).
+3. Aplikacje przy wejściu weryfikują sesję przez `GET /api/session/verify` (z ciasteczkiem, `credentials: include`). Jeśli sesja aktywna, pomijają ekran logowania i logują się w lokalnym Firebase Auth przez niestandardowy token (`POST /api/session/custom-token` → `signInWithCustomToken`), dzięki czemu reguły baz (`auth != null`) działają bez ponownego wyświetlania okna Google.
+4. Globalne wylogowanie: wylogowanie z portalu wywołuje `POST /api/session/global-logout`, czyści ciasteczka sesji we wszystkich originach i odwołuje odświeżanie Firebase (`admin.auth().revokeRefreshTokens`).
+5. Tokeny nie są przekazywane w URL, nie są zapisywane w `localStorage`, nie są udostępniane przez niezabezpieczone `postMessage`.
 
-## 6. Audyt i logi
+## Ograniczenia i czynności ręczne
+Pełne SSO między różnymi originami wymaga:
+- wspólnej domeny (lub wspólnej domeny ciasteczka) dla portalu i aplikacji,
+- wdrożenia backendu SSO (darmowy tiers, np. Render/Railway),
+- skonfigurowania CORS (`CORS_ORIGIN`), domeny ciasteczka (`COOKIE_DOMAIN`),
+- dodania autoryzowanych domen w Firebase Console,
+- certyfikatu usługi Firebase (service account) jako zmiennej `FIREBASE_SERVICE_ACCOUNT` w backendu.
 
-- Portal rejestruje zdarzenia logowania, wylogowania i odrzucenia dostępu (brak szczegółowych danych osobowych poza niezbędnymi do audytu).
-- Każda aplikacja może prowadzić własne logi dostępu do swoich danych przez API.
+Bez tych kroków aplikacje wymagają osobnego logowania. Szczegóły w `docs/MANUAL_CONFIGURATION.md`.
 
-## 7. Decyzje architektoniczne (auth i bezpieczeństwo)
-
-1. Centralne uwierzytelnianie w portalu, jedno okno logowania, docelowo SSO.
-2. Token dostępu przekazywany do aplikacji i asystenta AI w zakresie uprawnień.
-3. Uprawnienia per użytkownik i per aplikacja; asystent AI nie ma blanketowego dostępu do wszystkich baz.
-4. Sekrety poza kodem frontendowym.
-5. Nie modyfikujemy istniejących repozytoriów, baz danych ani mechanizmów logowania aplikacji źródłowych.
+## Wdrożenie reguł
+Zawartość plików `database.rules.json` z każdego repozytorium należy wgrać do Firebase Console → Realtime Database → Rules (lub `firebase deploy`). Więcej w `docs/MANUAL_CONFIGURATION.md`.

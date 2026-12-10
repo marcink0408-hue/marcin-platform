@@ -19,10 +19,10 @@ const DESIGN_SYSTEM_DIR = path.resolve(__dirname, 'css');
 const APPS_DIR = path.resolve(__dirname, '..', '..', 'marcin-apps');
 
 const KNOWN_APPS = [
-  'market-status',
-  'notatnik-mamy',
-  'MONOPOLY-GO---KARTY',
-  'KALKULATOR-EMERYTALNY',
+  { name: 'market-status', dirs: ['vendor/design-system/css', 'frontend-react/vendor/design-system/css'] },
+  { name: 'notatnik-mamy', dirs: ['vendor/design-system/css'] },
+  { name: 'MONOPOLY-GO---KARTY', dirs: ['vendor/design-system/css'] },
+  { name: 'KALKULATOR-EMERYTALNY', dirs: ['vendor/design-system/css'] },
 ];
 
 const CSS_FILES = [
@@ -31,6 +31,10 @@ const CSS_FILES = [
   'layout.css',
   'ring3d.css',
 ];
+
+// Pliki, które skrypt może zapisać w katalogu docelowym aplikacji.
+// Skrypt NIGDY nie usuwa ani nie modyfikuje żadnych innych plików aplikacji.
+const MANAGED_FILES = [...CSS_FILES, 'VERSION'];
 
 function readVersion() {
   const versionFile = path.resolve(__dirname, 'VERSION');
@@ -45,15 +49,7 @@ function readVersion() {
   return 'unknown';
 }
 
-function syncToApp(appName, version) {
-  const appDir = path.join(APPS_DIR, appName);
-  const vendorDir = path.join(appDir, 'vendor', 'design-system', 'css');
-
-  if (!fs.existsSync(appDir)) {
-    console.log(`  ⏭ Pominięto ${appName} – katalog nie istnieje`);
-    return false;
-  }
-
+function syncToDir(vendorDir, version) {
   fs.mkdirSync(vendorDir, { recursive: true });
 
   let copied = 0;
@@ -64,15 +60,35 @@ function syncToApp(appName, version) {
       fs.copyFileSync(src, dest);
       copied++;
     } else {
-      console.log(`  ⚠ Brak pliku źródłowego: ${file}`);
+      console.log(`    ⚠ Brak pliku źródłowego: ${file}`);
     }
   }
 
-  // Zapisz informację o wersji używanego design systemu
+  // Zapisz informację o wersji używanego design systemu (nigdy nie nadpisuje cudzych plików poza tym zestawem).
   const versionFile = path.join(vendorDir, 'VERSION');
   fs.writeFileSync(versionFile, version);
 
-  console.log(`  ✓ ${appName}: zsynchronizowano ${copied}/${CSS_FILES.length} plików (v${version})`);
+  return copied;
+}
+
+function syncToApp(app, version) {
+  const appDir = path.join(APPS_DIR, app.name);
+  if (!fs.existsSync(appDir)) {
+    console.log(`  ⏭ Pominięto ${app.name} – katalog nie istnieje`);
+    return false;
+  }
+
+  let total = 0;
+  let dirsOk = 0;
+  for (const relDir of app.dirs) {
+    const vendorDir = path.join(appDir, relDir);
+    const copied = syncToDir(vendorDir, version);
+    total += copied;
+    dirsOk++;
+    console.log(`    ✓ ${relDir}: zsynchronizowano ${copied}/${CSS_FILES.length} plików CSS + VERSION (v${version})`);
+  }
+
+  console.log(`  ✓ ${app.name}: ${dirsOk}/${app.dirs.length} katalogi vendor zaktualizowane (${total} plików CSS)`);
   return true;
 }
 
@@ -81,15 +97,22 @@ function main() {
   const targetApp = process.argv[2];
 
   console.log(`\n🎨 MARCIN PLATFORM Design System Sync (v${version})\n`);
+  console.log(`Pliki zarządzane przez skrypt: ${MANAGED_FILES.join(', ')}`);
+  console.log(`Skrypt nie usuwa ani nie modyfikuje innych plików aplikacji.\n`);
 
   if (targetApp) {
-    syncToApp(targetApp, version);
+    const app = KNOWN_APPS.find(a => a.name === targetApp);
+    if (!app) {
+      console.log(`  ⚠ Nieznana aplikacja: ${targetApp}. Dostępne: ${KNOWN_APPS.map(a => a.name).join(', ')}`);
+    } else {
+      syncToApp(app, version);
+    }
   } else {
     let ok = 0;
     for (const app of KNOWN_APPS) {
       if (syncToApp(app, version)) ok++;
     }
-    console.log(`\nSynchronizacja zakończona: ${ok}/${KNOWN_APPS} aplikacji zaktualizowanych.\n`);
+    console.log(`\nSynchronizacja zakończona: ${ok}/${KNOWN_APPS.length} aplikacji zaktualizowanych.\n`);
   }
 }
 

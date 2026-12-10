@@ -1,227 +1,83 @@
 # MARCIN PLATFORM – Instrukcja konfiguracji ręcznej
 
-Ten dokument opisuje wszystkie czynności, które należy wykonać ręcznie w panelach zewnętrznych (Firebase Console, Google Cloud, GitHub) przed uruchomieniem ekosystemu MARCIN PLATFORM w środowisku produkcyjnym.
+Wszystkie prawdziwe sekrety (klucze API, hasła, tokeny, certyfikaty usługi) są placeholderami – nie są w tym dokumencie ani w kodzie źródłowym.
 
-> **Uwaga:** Żadne prawdziwe sekrety (klucze API, hasła, tokeny) nie są przechowywane w tym dokumencie ani w kodzie źródłowym. Wszystkie wartości są placeholderami.
+## 1. Wykonane w kodzie (brak działań ręcznych)
 
----
+- Reguły bezpieczeństwa baz: `notatnik_mamy`, `marvel_album`, `kalkulator_emerytalny_warianty` – tylko właściciel (e-mail), domyślna odmowa (pliki `database.rules.json` w każdym repozytorium).
+- Usunięcie prawdziwych kluczy Firebase z publicznych `index.html` (MONOPOLY, KALKULATOR) – zastąpione placeholderami.
+- Poprawa `.env.example` notatnik-mamy na projekt `marcin-dom` i RTDB `https://marcin-dom-default-rtdb.europe-west1.firebasedatabase.app`.
+- Centralny design system `marcin-platform/design-system/` (wersja 1.0.0) + skrypt `sync.js` z lokalnymi kopiami `vendor/` we wszystkich aplikacjach.
+- Portal MARCIN PLATFORM (`marcin-platform/index.html`): pulpit, pierścień 3D, nawigacja, topbar, logowanie, ustawienia, okna, powiadomienia, rejestr aplikacji.
+- Niezależny backend SSO (`marcin-platform/sso-backend/`): `server.js`, `package.json`, `.env.example` – endpoints `/api/session/health`, `/api/session/login`, `/api/session/verify`, `/api/session/custom-token`, `/api/session/logout`, `/api/session/global-logout`.
+- Klienci SSO w aplikacjach: `notatnik-mamy` (`src/services/sso.ts`, `src/hooks/useAuth.ts`), `market-status` (`src/services/sso.js`, `src/context/AuthContext.jsx`), `MONOPOLY` (`window.MONOPOLY_SSO`), `KALKULATOR` (`window.KALKULATOR_SSO`).
 
-## 1. Firebase Authentication – wspólne SSO
+## 2. Wymagające ręcznej konfiguracji
 
-### Usługa: Firebase Authentication
-### Projekt: `marcin-dom` (lub inny wybrany projekt wspólny dla całego ekosystemu)
+### Firebase Console (projekt używany do Auth, np. `marcin-dom`)
 
-| Krok | Ścieżka w panelu | Opcja do włączenia / ustawienia | Wymagane domeny |
-|------|------------------|----------------------------------|-----------------|
-| 1.1 | Firebase Console → Projekt → Ustawienia projektu → Ogólne | Dodaj aplikację webową (ikona `</>`) | — |
-| 1.2 | Firebase Console → Build → Authentication → Metody logowania | **Google** – włączone | — |
-| 1.3 | Firebase Console → Build → Authentication → Ustawienia | Autoryzowane domeny (Authorized domains) | `marcink0408-hue.github.io`, `localhost` (dev) |
-| 1.4 | Firebase Console → Build → Authentication → Ustawienia | Adres e-mail właściciela (używany w regułach bazy) | — |
+1. Utwórz/wybierz projekt Firebase.
+2. Build → Authentication → Metody logowania: włącz **Google**.
+3. Build → Authentication → Ustawienia → Autoryzowane domeny: dodaj domeny portalu i aplikacji (np. `*.github.io`, własna domena, `localhost` dla dev).
+4. Ustawienia projektu → Ogólne: dodaj aplikację webową, skopiuj konfigurację Firebase (apiKey, authDomain, projectId, appId, databaseURL).
 
-### Zmienne środowiskowe (do ustawienia w każdej aplikacji)
+### Google Cloud – ekran zgody OAuth
 
-| Zmienna | Przykładowa wartość | Gdzie ustawić |
-|---------|---------------------|---------------|
-| `VITE_FIREBASE_API_KEY` | `AIzaSy...` | GitHub Secrets / .env |
-| `VITE_FIREBASE_AUTH_DOMAIN` | `marcin-dom.firebaseapp.com` | GitHub Secrets / .env |
-| `VITE_FIREBASE_PROJECT_ID` | `marcin-dom` | GitHub Secrets / .env |
-| `VITE_FIREBASE_APP_ID` | `1:...:web:...` | GitHub Secrets / .env |
-| `VITE_OWNER_EMAIL` | `wlasciciel@example.com` | GitHub Secrets / .env (opcjonalnie) |
+Google Cloud Console → API i usługi → Ekran zgody OAuth: nazwa aplikacji „MARCIN PLATFORM”, e-mail wsparcia/kontaktowy, domeny autoryzowane. Wymagane dla Google Sign-In w produkcji.
 
-### GitHub Secrets (dla GitHub Actions)
+### Firebase Realtime Database – reguły każdej bazy
 
-W każdym repozytorium aplikacji: Settings → Secrets and variables → Actions → New repository secret
+W każdym projekcie Firebase: Build → Realtime Database → Reguły, wklej treść odpowiedniego pliku `database.rules.json` (lub `firebase deploy`):
 
-| Nazwa sekretu | Przykładowa wartość |
-|---------------|---------------------|
-| `VITE_FIREBASE_API_KEY` | `AIzaSy...` |
-| `VITE_FIREBASE_AUTH_DOMAIN` | `marcin-dom.firebaseapp.com` |
-| `VITE_FIREBASE_PROJECT_ID` | `marcin-dom` |
-| `VITE_FIREBASE_APP_ID` | `1:...:web:...` |
-| `VITE_OWNER_EMAIL` | `wlasciciel@example.com` |
+- `marcin-dom` / `notatnik_mamy` – właściciel `marcink0408@gmail.com` (zastąp swoim adresem w razie potrzeby).
+- `monopoly-go-c374f` / `marvel_album` – właściciel (e-mail).
+- `monopoly-go-c374f` / `kalkulator_emerytalny_warianty` – właściciel (e-mail).
+### GitHub Actions Secrets (w każdym repozytorium aplikacji)
 
----
+Settings → Secrets and variables → Actions: `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_DATABASE_URL`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`, `VITE_OWNER_EMAIL`, `VITE_SSO_BACKEND_URL`. Plik `.env` nie jest commitowany.
 
-## 2. Firebase Realtime Database – reguły bezpieczeństwa
+### Zmienne środowiskowe per aplikacja
 
-### Usługa: Firebase Realtime Database
+Skopiuj `.env.example` na `.env` (dev) lub ustaw w GitHub Secrets (produkcja). Uzupełnij prawdziwymi wartościami z Firebase Console. Dla MONOPOLY i KALKULATOR (czysty HTML) placeholdery w `index.html` zastąp rzeczywistymi wartościami lub zewnętrznym plikiem konfiguracyjnym.
 
-Każda aplikacja ma własną ścieżkę w bazie. Reguły należy wdrożyć w Firebase Console → Build → Realtime Database → Reguły.
+### Backend SSO (`marcin-platform/sso-backend/`)
 
-#### notatnik-mamy (projekt `marcin-dom`, ścieżka `notatnik_mamy`)
-Plik: `marcin-apps/notatnik-mamy/database.rules.json` (już w kodzie)
+1. Wdróż `server.js` na darmowym hoście (np. Render/Railway) jako usługę Node.js.
+2. Zmienne środowiskowe backendu: `PORT`, `BACKEND_URL` (adres publiczny backendu), `COOKIE_DOMAIN` (wspólna domena ciasteczka, np. `.twojadomena.example`), `CORS_ORIGIN` (lista originów portalu i aplikacji), `FIREBASE_SERVICE_ACCOUNT` (cała zawartość pliku JSON klucza konta usługi Firebase jako jedna zmienna).
+3. Klucz konta usługi: Firebase Console → Ustawienia projektu → Konta usługi → Generuj nowy klucz prywatny. Nigdy nie commituj tego pliku.
 
-```json
-{
-  "rules": {
-    "notatnik_mamy": {
-      ".read": "auth != null && auth.token.email === 'TWÓJ_ADRES_EMAIL_WŁAŚCICIELA'",
-      ".write": "auth != null && auth.token.email === 'TWÓJ_ADRES_EMAIL_WŁAŚCICIELA'"
-    }
-  }
-}
-```
+### Domena i DNS (wymagane dla pełnego SSO)
 
-**Czynność ręczna:** W Firebase Console wklej powyższą treść, zastępując `TWÓJ_ADRES_EMAIL_WŁAŚCICIELA` prawdziwym adresem e-mail właściciela.
+Aplikacje na różnych originach nie współdzielą automatycznie sesji Firebase Auth. Dla pełnego SSO skonfiguruj:
+- wspólną domenę (lub wspólną domenę ciasteczka `COOKIE_DOMAIN`) dla portalu i aplikacji,
+- rekordy DNS (A/CNAME) wskazujące na portal i backend SSO,
+- autoryzowane domeny w Firebase Auth obejmujące te originy.
 
-#### Monopoly GO – Karty (projekt `monopoly-go-c374f`, ścieżka `marvel_album`)
-Plik: `marcin-apps/MONOPOLY-GO---KARTY/database.rules.json` (już w kodzie)
+### GitHub Pages
 
-```json
-{
-  "rules": {
-    "marvel_album": {
-      ".read": "auth != null",
-      ".write": "auth != null",
-      "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid"
-      }
-    }
-  }
-}
-```
+Każde repozytorium aplikacji: Settings → Pages → Source „Deploy from a branch”, wybierz gałąź i katalog, Save. Portal `marcin-platform`同样 (główny katalog, plik `index.html`).
 
-**Czynność ręczna:** W Firebase Console dla projektu `monopoly-go-c374f` wklej powyższe reguły.
+### Konfiguracja ciasteczek i adresów callback
 
-#### Kalkulator Emerytalny (projekt `marcin-dom` lub własny, ścieżka `kalkulator_emerytalny_warianty`)
-Plik: `marcin-apps/KALKULATOR-EMERYTALNY/database.rules.json` (już w kodzie)
+Ciasteczko sesji `marcin_session`: `HttpOnly`, `Secure`, `SameSite=None`, domena `COOKIE_DOMAIN`, ścieżka `/`. CORS backendu (`CORS_ORIGIN`) musi obejmować originy portalu i aplikacji z `credentials: true`. Nie przekazuj tokenów w URL; nie używaj niezabezpieczonego `postMessage`.
 
-```json
-{
-  "rules": {
-    "kalkulator_emerytalny_warianty": {
-      ".read": "auth != null",
-      ".write": "auth != null",
-      "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid"
-      }
-    }
-  }
-}
-```
+### Wymagane ustawienia produkcyjne
 
-**Czynność ręczna:** W Firebase Console dla odpowiedniego projektu wklej powyższe reguły.
+- Firebase Auth: Google włączone, autoryzowane domeny ustawione, ekran zgody OAuth opublikowany (nie tryb testowy z ograniczoną listą użytkowników).
+- Reguły baz wdrożone (nie `.read: true` / `.write: true`).
+- Backend SSO dostępny przez HTTPS, ciasteczka `Secure`/`SameSite=None`.
+- Zmienne `VITE_*` ustawione w GitHub Secrets, nie w kodzie.
 
-#### Market Status (dane lokalne – pliki JSON, brak Firebase RTDB)
-Aplikacja Market Status przechowuje dane w plikach JSON serwowanych przez GitHub Pages. Nie wymaga reguł Firebase RTDB. Uwierzytelnienie odbywa się przez Firebase Auth (wspólne SSO), ale dane rynkowe są publicznie dostępne (brak danych użytkownika w bazie).
+## 3. Oczekujące na wdrożenie (po wdrożeniu kodu i powyższej konfiguracji)
 
----
+- Wdrożenie backendu SSO i ustawienie `VITE_SSO_BACKEND_URL` w każdej aplikacji.
+- Wpisanie prawdziwych adresów URL aplikacji w `MARCIN_REGISTRY` (`marcin-platform/index.html`).
+- Wdrożenie reguł Firebase w Firebase Console dla wszystkich trzech baz.
+- Włączenie GitHub Pages i wdrożenie aplikacji na swoje adresy.
+- Testowanie logowania SSO: portal → aplikacja bez ponownego logowania; globalne wylogowanie.
 
-## 3. GitHub Pages – wdrożenie aplikacji
+## 4. Ograniczenia obecnego hostingu (nie do usunięcia samoistnie przez kod)
 
-### Usługa: GitHub Pages
-
-Każda aplikacja jest wdrażana jako osobne GitHub Pages.
-
-| Repozytorium | Gałąź | URL GitHub Pages | Katalog źródłowy |
-|--------------|-------|-----------------|------------------|
-| `marcin-platform` | `main` | https://marcink0408-hue.github.io/marcin-platform/ | `portal/` |
-| `market-status` | `v3` | https://marcink0408-hue.github.io/market-status/ | `frontend-react/dist/` |
-| `notatnik-mamy` | `main` | https://marcink0408-hue.github.io/notatnik-mamy/ | katalog główny |
-| `MONOPOLY-GO---KARTY` | `main` | https://marcink0408-hue.github.io/MONOPOLY-GO---KARTY/ | katalog główny |
-| `KALKULATOR-EMERYTALNY` | `main` | https://marcink0408-hue.github.io/KALKULATOR-EMERYTALNY/ | katalog główny |
-
-**Czynności ręczne:**
-
-1. W każdym repozytorium: Settings → Pages → Build and deployment → Source: „Deploy from a branch”
-2. Wybierz gałąź i katalog (patrz tabela powyżej)
-3. Kliknij Save
-4. Poczekaj na wdrożenie (zazwyczaj 1-2 minuty)
-
-**Ważne:** Adresy URL w `marcin-platform/portal/src/js/app-registry.js` już wskazują na powyższe adresy GitHub Pages. Jeśli GitHub Pages nie jest jeszcze włączone dla jakiejś aplikacji, link w rejestrze prowadzi do strony „nie znaleziono” finché nie zostanie włączone Pages.
-
----
-
-## 4. Google Cloud – Konsent ekranu OAuth
-
-### Usługa: Google Cloud Console → API i usługi → Ekran zgody OAuth
-
-| Pole | Wartość |
-|------|---------|
-| Nazwa aplikacji | MARCIN PLATFORM |
-| Adres e-mail wsparcia | Twój adres e-mail |
-| Adres e-mail kontaktowy | Twój adres e-mail |
-| Domeny autoryzowane | `marcink0408-hue.github.io` |
-
-**Czynność ręczna:** W Google Cloud Console skonfiguruj ekran zgody OAuth (wymagane dla Google Sign-In w trybie producción). W trybie testowym można dodać tylko konkretne adresy e-mail użytkowników testowych.
-
----
-
-## 5. Zmienne środowiskowe w repozytoriach
-
-### notatnik-mamy (Vite + .env)
-Plik `.env` nie jest commitowany. Skopiuj `.env.example` na `.env` i uzupełnij:
-
-```
-VITE_FIREBASE_API_KEY=rzeczywisty_klucz
-VITE_FIREBASE_AUTH_DOMAIN=marcin-dom.firebaseapp.com
-VITE_FIREBASE_DATABASE_URL=https://marcin-dom-default-rtdb.europe-west1.firebasedatabase.app
-VITE_FIREBASE_PROJECT_ID=marcin-dom
-VITE_FIREBASE_STORAGE_BUCKET=marcin-dom.appspot.com
-VITE_FIREBASE_MESSAGING_SENDER_ID=...
-VITE_FIREBASE_APP_ID=1:...:web:...
-VITE_OWNER_EMAIL=twój-adres@gmail.com
-```
-
-### market-status (Vite + .env)
-Skopiuj `frontend-react/.env.example` na `frontend-react/.env` i uzupełnij zmienne `VITE_FIREBASE_*`.
-
-### MONOPOLY-GO---KARTY i KALKULATOR-EMERYTALNY (czysty HTML/JS)
-Pliki HTML zawierają placeholdery `__FIREBASE_API_KEY__` itp. Należy je zastąpić prawdziwymi wartościami przed wdrożeniem (lub wdrożyć osobny plik konfiguracyjny).
-
----
-
-## 6. Kolejność wykonania czynności
-
-1. **Utwórz/wybierz projekt Firebase** (`marcin-dom` lub nowy) w Firebase Console
-2. **Włącz Google Authentication** w tym projekcie
-3. **Dodaj autoryzowane domeny** (`marcink0408-hue.github.io`, `localhost`)
-4. **Skonfiguruj ekran zgody OAuth** w Google Cloud Console
-5. **Wdróż reguły bezpieczeństwa** dla każdej bazy danych (patrz sekcja 2)
-6. **Skonfiguruj GitHub Pages** dla każdego repozytorium (patrz sekcja 3)
-7. **Ustaw zmienne środowiskowe / GitHub Secrets** w każdym repozytorium (patrz sekcja 1 i 5)
-8. **Wdróż kod** (git push do każdego repozytorium)
-9. **Przetestuj logowanie SSO** na portalu i w każdej aplikacji
-
----
-
-## 7. Sposób rozpoznania, że konfiguracja została wykonana poprawnie
-
-| Element | Jak zweryfikować |
-|---------|-----------------|
-| Firebase Auth | Na portalu po kliknięciu „Zaloguj przez Google” otwiera się wyskakujące okno Google i po zalogowaniu użytkownik widzi swoją nazwę w topbarze |
-| SSO między aplikacjami | Po zalogowaniu na portalu, otwarcie innej aplikacji w nowej karcie pokazuje użytkownika jako zalogowanego (po odświeżeniu) |
-| Reguły bazy | W Firebase Console → Reguły baza danych widzisz wklejone reguły (nie `.read: true`) |
-| GitHub Pages | Każda aplikacja dostępna pod swoim URL-em GitHub Pages |
-| Konfiguracja | Brak komunikatu „Brak konfiguracji Firebase” na ekranach logowania |
-
----
-
-## 8. Elementy już zaimplementowane w kodzie
-
-- Centralny design system w `marcin-platform/design-system/css/` (warianty: light, market-status, monopoly, kalkulator)
-- Mechanizm synchronizacji design systemu (`marcin-platform/design-system/sync.js`)
-- Wersjonowanie (`VERSION`, `package.json`)
-- Portal z rejestrem aplikacji i pierścieniem 3D (`marcin-platform/portal/`)
-- Wspólne SSO (Firebase Auth, Google provider) – kod gotowy, wymaga konfiguracji zmiennych
-- Reguły bezpieczeństwa Firebase dla wszystkich aplikacji (pliki `database.rules.json`)
-- Ekrany logowania i wylogowania w każdej aplikacji
-- Pliki `.env.example` dla każdej aplikacji
-
-## 9. Elementy wymagające ręcznej konfiguracji
-
-- Projekt Firebase i włączenie Google Auth
-- Autoryzowane domeny w Firebase Auth
-- Ekran zgody OAuth w Google Cloud Console
-- Reguły bezpieczeństwa Firebase Realtime Database (wklejenie do Firebase Console)
-- GitHub Pages dla każdego repozytorium
-- Zmienne środowiskowe / GitHub Secrets w każdym repozytorium
-- Prawdziwy adres e-mail właściciela w regułach notatnik-mamy
-
-## 10. Elementy NIE JESZCZE GOTOWE
-
-- Prawdziwe współdzielenie sesji między domenami (wymaga obsługi iframe/postMessage lub wspólnej domeny – obecnie każda aplikacja wymaga osobnego logowania Google, choć używa tego samego projektu Firebase)
-- Automatyczne wylogowanie z całego ekosystemu po wylogowaniu z portalu (wymaga centralnego endpointu lub mechanizmu broadcast)
-- Backend do wymiany tokenów (GitHub Pages nie obsługuje backendu)
+- Aplikacje hostowane na różnych originach (GitHub Pages / Firebase Hosting) – Firebase Auth nie współdzieli sesji między originami bez backendu i wspólnej domeny/ciasteczka.
+- GitHub Pages to hosting statyczny – nie może przechowywać sekretów ani realizować serwerowej ochrony; backend SSO musi być osobną usługą.
+- Pełne SSO (jedno logowanie dla wszystkich aplikacji bez ponownego wyświetlania ekranu) nie jest aktywne do momentu wdrożenia backendu SSO, domeny, CORS i certyfikatu usługi Firebase. Do tego czasu aplikacje wymagają osobnego logowania Google (zgodnie z kodem).
