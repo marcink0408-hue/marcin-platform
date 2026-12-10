@@ -40,13 +40,13 @@ Ekosystem składa się z czterech warstw:
 
 Każda aplikacja to osobne repozytorium Git:
 
-| Aplikacja | Repozytorium | Technologia (przykładowo) | Baza |
-|-----------|-------------|---------------------------|------|
+| Aplikacja | Repozytorium | Technologia (potwierdzona w kodzie) | Baza |
+|-----------|-------------|-------------------------------------|------|
 | Portal główny | `marcin-platform` (to repo) | HTML/CSS/JS | SQLite / pliki JSON |
-| market-status | własne repo | (nieznana / lokalna) | własna |
-| notatnik-mamy | własne repo | (nieznana / lokalna) | Firebase (nie ruszamy) |
-| KALKULATOR-EMERYTALNY | własne repo | (nieznana / lokalna) | własna |
-| MONOPOLY-GO---KARTY | własne repo | (nieznana / lokalna) | własna |
+| market-status | własne repo | Python 3.12, React 18 + Vite + Tailwind, lightweight-charts, yfinance, pandas, numpy, matplotlib | Pliki JSON (`output/`), GitHub Actions |
+| notatnik-mamy | własne repo | React 18.3.1 + Vite + Tailwind + TypeScript, Firebase 11 (Auth + Realtime Database), tesseract.js OCR, chart.js/recharts | Firebase Realtime Database (nie ruszamy) |
+| KALKULATOR-EMERYTALNY | własne repo | HTML + czysty JavaScript (brak frameworka), Chart.js 4.4.0 CDN, Firebase SDK 10.12.0 CDN | Firebase Realtime Database (projekt `monopoly-go-c374f`) |
+| MONOPOLY-GO---KARTY | własne repo | HTML + czysty JavaScript + jQuery, Firebase SDK, Tesseract.js OCR, HTML5 Canvas | Firebase Realtime Database (projekt `monopoly-go-c374f`) |
 
 Zasada: **nie ruszamy istniejących repozytoriów**. Portal komunikuje się z aplikacjami przez ich publiczne API lub adaptery, nie przez bezpośredni dostęp do ich kodu lub baz.
 

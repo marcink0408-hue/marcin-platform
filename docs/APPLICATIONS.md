@@ -4,64 +4,99 @@ Cztery istniejące aplikacje pozostają niezależnymi repozytoriami. Nie przenos
 
 ## 1. Market Status
 
-**Obecnie:** przejrzysty ekran z listą instrumentów i sygnałów; szczegóły instrumentu otwierane w dużym oknie z wykresem; silnik i logika transakcyjna.
+**Obecnie (potwierdzone w kodzie):**
+- Silnik analityczny Python 3.12: `app.py`, `run_daily.py`, `analysis/`, `config.py`, `data/fetcher.py`, `lite/` (silnik lekki sygnałów swing D1).
+- Zależności: `yfinance`, `pandas`, `numpy`, `matplotlib`.
+- Frontend istniejący: `frontend/index.html` (HTML + JS, Lightweight Charts).
+- Frontend w budowie: `frontend-react/` (React 18 + Vite + Tailwind + lightweight-charts).
+- Generowanie danych: GitHub Actions (`daily.yml`) do plików JSON w `output/`.
+- 12 symbolów (główny config), 5 aktywnych w lite (`us500`, `uk100`, `eurusd`, `usdjpy`, `gold`).
+- Gotowość (readiness) 0-100, minimalne RR 1.5.
+- Kolory ciemne: tło `#0e0d0d`, czerwieć `#e32619`, zielony `#45e18c`, czerwony `#ff5147`, bursztyn `#ffd474`, niebieski `#388eff`.
 
 **Kierunki rozwoju w ekosystemie:**
 - Zachowanie obecnego silnika i logiki transakcyjnej bez zmian.
-- Wspólny wygląd i na zgodnie z `docs/DESIGN_SYSTEM.md` i `docs/WINDOWS_AND_NAVIGATION.md`.
+- Wspólny wygląd zgodnie z `docs/DESIGN_SYSTEM.md` i `docs/WINDOWS_AND_NAVIGATION.md`.
 - Szczegóły instrumentu otwierane w dużym oknie szczegółów (wspólny mechanizm okien).
-- Profesjonalny wykres z powiększaniem i przesuwaniem.
+- Profesjonalny wykres z powiększaniem i przesuwaniem (Lightweight Charts).
 - Wszystkie istotne informacje o sygnale w jednym widoku szczegółowym.
-- Globalne wyszukiwanie instrumentów i sygnałów z poziomu portalu.
+- Globalne wyszukiwanie instrumentów i sygnałów z poziomu portalu (adapter odczytujący `output/*.json`).
 - Dostęp asystenta AI do aktualnych sygnałów (w zakresie uprawnień).
 
 ## 2. MARCIN DOM (notatnik-mamy)
 
-**Obecnie:** aplikacja MARCIN DOM z modułami OCR, dokumentów, notatek i dyktowania.
+**Obecnie (potwierdzone w kodzie):**
+- React 18.3.1 + Vite 5.4.10 + TypeScript, Tailwind CSS 3.4.17.
+- Firebase 11.0.1 (Realtime Database + Auth).
+- `chart.js`, `react-chartjs-2`, `recharts`, `tesseract.js` (OCR), `lucide-react`, `react-router-dom` (HashRouter).
+- 14 stron: Dashboard, Notatnik, Paragony, Dokumenty, Media, Przychody, Budżet, Analiza, Oszczędności, Kalendarz, Podsumowanie, Ustawienia, Login.
+- Reguły Firebase: dostęp tylko dla właściciela (jeden e-mail).
+- PWA: manifest.json, sw.js, theme-color `#7B1FA2`.
+- Kolory jasne: `#FFF5E4`, `#5B2C8E`, akcenty koralowe/pomarańczowe/żółte.
 
 **Kierunki rozwoju w ekosystemie:**
 - Zachowanie obecnych modułów i danych bez zmian.
-- Wspólny wygląd i nawigacja zgodnie z design systemem.
+- Wspólny wygląd i nawigacja zgodnie z design systemem (wymaga mapowania kolorów z ciemnego na jasny).
 - Uporządkowanie pulpitu (kafelek w portalu).
-- Możliwość dalszego rozwijania OCR, dokumentów, notatek i dyktowania w ramach jednej aplikacji.
-- **Nie dzielić** jednej aplikacji na osobne repozytoria dla każdej funkcji (OCR, dokumenty, notatki, dyktowanie pozostają w jednym repozytorium).
+- Rozwijanie OCR, dokumentów, notatek w ramach jednej aplikacji.
+- **Nie dzielić** jednej aplikacji na osobne repozytoria.
 - Firebase MARCIN DOM nie jest przenoszony ani modyfikowany.
 
 ## 3. MONOPOLY GO – KARTY
 
-**Obecnie:** aplikacja do zarządzania kolekcją kart Monopoly GO.
+**Obecnie (potwierdzone w kodzie):**
+- Pojedynczy plik `index.html`, czysty JavaScript + jQuery.
+- Firebase SDK (projekt `monopoly-go-c374f`, ten sam co Kalkulator Emerytalny).
+- Tesseract.js OCR (Web Worker) do rozpoznawania kart ze screenshotów.
+- HTML5 Canvas do przetwarzania obrazów.
+- Motyw ciemny: czerwień `#e62429`, złoto `#f0c419`, niebieski `#1a3a6b`, tło `#0a0a0f`.
+- Konta wybierane przez pasek kont (jedno konto na raz).
+- Brak globalnej wyszukiwarki wszystkich kont jednocześnie.
 
 **Kierunki rozwoju w ekosystemie:**
 - Zachowanie obecnej aplikacji i jej danych bez zmian.
-- Globalne wyszukiwanie kart ze wszystkich kont (z poziomu portalu i asystenta AI).
+- Globalne wyszukiwanie kart ze wszystkich kont (z poziomu portalu i asystenta AI) – przez adapter Firebase, bez zmieniania kodu aplikacji.
 - Wyszukiwanie po nazwie, numerze i kolekcji.
 - Informacja, na którym koncie znajduje się karta.
 - Filtrowanie kart: posiadane, brakujące, dostępne do wymiany.
-- W przyszłości dodamy wyszukiwarkę, zachowując istniejące dane i funkcje.
 - Nie przebudowujemy aplikacji na tym etapie.
 
 ## 4. KALKULATOR EMERYTALNY
 
-**Obecnie:** kalkulator emerytalny z obliczeniami i wynikami.
+**Obecnie (potwierdzone w kodzie):**
+- Pojedynczy plik `index.html`, czysty JavaScript (brak frameworka).
+- Chart.js 4.4.0 z CDN, Firebase SDK 10.12.0 z CDN.
+- Firebase projekt `monopoly-go-c374f`, ścieżka `kalkulator_emerytalny_warianty`.
+- Klucz API Firebase widoczny w kodzie frontendowym.
+- Warianty: PPK, IKE, IKZE, OKI, skarbiec, oszczędności, złoto, gotówka.
+- Symulacja miesięczna, porównanie wariantów, licznik do emerytury, zwrot PIT z IKZE.
+- Zapisywanie wariantów do Firebase (brak Auth w aplikacji).
 
 **Kierunki rozwoju w ekosystemie:**
 - Zachowanie obecnego kalkulatora i jego obliczeń bez analizy zmieniania logiki na tym etapie.
 - Rozwój w kierunku symulatora emerytalnego.
-- Porównywanie scenariuszy.
-- Uwzględnianie inflacji.
+- Porównywanie scenariuszy (częściowo zaimplementowane).
+- Uwzględnianie inflacji (zaimplementowane).
 - Symulowanie dodatkowych wpłat.
-- Wykres prognozowanego kapitału.
-- Przejrzyste przedstawianie wyników.
+- Wykres prognozowanego kapitału (do dodania).
+- Przejrzyste przedstawianie wyników (karty porównawcze już istnieją).
 - Nie zmieniamy obliczeń bez analizy istniejącego kodu.
 
 ## 5. Tabela podsumowująca
 
 | Aplikacja | Repozytorium | Baza | Modyfikacje na tym etapie |
 |-----------|-------------|------|---------------------------|
-| Market Status | własne repo | własna | Brak kodu; tylko przygotowanie do podłączenia |
-| notatnik-mamy (MARCIN DOM) | własne repo | Firebase (nie ruszamy) | Brak kodu; tylko przygotowanie do podłączenia |
-| KALKULATOR-EMERYTALNY | własne repo | własna | Brak kodu; tylko przygotowanie do podłączenia |
-| MONOPOLY-GO---KARTY | własne repo | własna | Brak kodu; tylko przygotowanie do podłączenia |
+| Market Status | własne repo | Pliki JSON (`output/`) | Brak kodu; adapter do JSON |
+| notatnik-mamy (MARCIN DOM) | własne repo | Firebase Realtime Database (nie ruszamy) | Brak kodu; adapter Firebase |
+| KALKULATOR-EMERYTALNY | własne repo | Firebase Realtime Database (projekt `monopoly-go-c374f`) | Brak kodu; proxy dla klucza API |
+| MONOPOLY-GO---KARTY | własne repo | Firebase Realtime Database (projekt `monopoly-go-c374f`) | Brak kodu; adapter Firebase, indeksator kart |
+
+## 6. Decyzje architektoniczne (aplikacje)
+
+1. Żadna z obecnych aplikacji nie jest przebudowywana ani przenoszona.
+2. Każda aplikacja zachowuje własne repozytorium, technologię i bazę danych.
+3. Podłączenie do portalu odbywa się przez API/adaptery, bez ingerencji w kod źródłowy.
+4. MARCIN DOM pozostaje jednym repozytorium (brak podziału na funkcje).
 
 ## 6. Decyzje architektoniczne (aplikacje)
 

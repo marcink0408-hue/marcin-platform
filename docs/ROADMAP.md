@@ -20,9 +20,10 @@ Ekosystem rozwijany jest etapami, od fundamentu po integracje. Nie wykonujemy in
 
 ## Etap 3 – Design system w produkcji
 
-- Uzupełnienie wartości kolorów z kodu Market Status (patrz `TODO` w `design-system/css/variables.css`).
+- Kolory Market Status już pobrane z kodu i zapisane w `docs/DESIGN_SYSTEM.md` (sekcja 2): tło `#0e0d0d`, czerwieć `#e32619`, zielony `#45e18c`, czerwony `#ff5147`, bursztyn `#ffd474`, niebieski `#388eff`, tekst `#ffffff`.
 - Wdrożenie wspólnych komponentów (przyciski, karty, tabele, modale, powiadomienia, wyszukiwarka) w portalu.
 - Identyczny układ górnego paska i bocznego menu w portalu.
+- Wariant jasny zmiennych CSS dla aplikacji o jasnym motywie (np. notatnik-mamy).
 
 ## Etap 4 – Okna szczegółów i nawigacja
 

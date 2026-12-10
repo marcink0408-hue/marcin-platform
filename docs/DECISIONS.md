@@ -26,8 +26,9 @@ Niniejszy dokument rejestruje decyzje, których kolejny model AI pracujący w Cl
 ## 3. Źródła wzorców i kolory
 
 16. **Układ i funkcjonalność** wzorowane na szablonie Matrix Admin (https://templateswebsite.dawidolko.pl/matrix-free-bootstrap-admin-template/).
-17. **Kolorystyka i charakter wizualny** czerpane z aplikacji Market Status.
-18. **Kod Market Status nie jest dostępny lokalnie.** Dokładne wartości kolorów nie zostały pobrane i **nie zostały wymyślone**. W pliku `design-system/css/variables.css` są placeholders `TODO: pobierz kolor z Market Status`. Kolejny model AI musi uzupełnić wartości po uzyskaniu dostępu do kodu Market Status, zanim design system będzie użyty w produkcji. Nie wolno podawać wymyślonych kolorów jako "kolorów Market Status".
+17. **Kolorystyka i charakter wizualny** czerpane z aplikacji Market Status (potwierdzone w kodzie `frontend-react/src/index.css` i `frontend-react/tailwind.config.js`).
+18. **Kolory Market Status zostały pobrane z kodu i zapisane w `docs/DESIGN_SYSTEM.md` (sekcja 2).** Ciemny motyw: tło `#0e0d0d`, czerwieć marki `#e32619`, zielony `#45e18c`, czerwony `#ff5147`, bursztyn `#ffd474`, niebieski `#388eff`, tekst `#ffffff`.
+19. Dla aplikacji o jasnym motywie (np. notatnik-mamy) należy przygotować wariant jasny zmiennych CSS.
 
 ## 4. Portal główny
 

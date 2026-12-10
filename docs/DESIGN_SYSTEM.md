@@ -7,11 +7,25 @@
 
 ## 2. Kolory – UWAGA DOTYCZĄCA MARKET STATUS
 
-Kod aplikacji Market Status **nie jest dostępny lokalnie**, dlatego dokładne wartości kolorów (primarny, akcent, tło, tekst, sukces, ostrzeżenie, błąd) **nie zostały pobrane** i nie zostały wymyślone.
+Kolory czerpane z aplikacji Market Status (potwierdzone w kodzie `frontend-react/src/index.css` i `frontend-react/tailwind.config.js`).
 
-W pliku `design-system/css/variables.css` przygotowano strukturę zmiennych CSS z komentarzami `TODO: pobierz kolor z Market Status`. Kolejny model AI / Cline musi uzupełnić te wartości po uzyskaniu dostępu do kodu Market Status, zanim design system będzie użyty w produkcji.
+**Kolory rzeczywiste (z kodu Market Status):**
 
-Nie wolno podawać wymyślonych kolorów jako "kolorów Market Status".
+| Zmienna | Wartość | Opis |
+|---------|---------|------|
+| `--ms-color-primary` | `#e32619` | Kolor marki, czerwień |
+| `--ms-color-primary-hover` | `#ff3324` | Hover koloru marki |
+| `--ms-color-accent` | `#388eff` | Akcent, niebieski (odświeżanie) |
+| `--ms-bg-body` | `#0e0d0d` | Tło główne |
+| `--ms-bg-card` | `#181414` | Powierzchnie, karty, panele |
+| `--ms-text-primary` | `#ffffff` | Tekst główny |
+| `--ms-text-muted` | `#b8b2b2` | Tekst wyciszony |
+| `--ms-success` | `#45e18c` | Sukces, kierunek LONG (zielony) |
+| `--ms-warning` | `#ffd474` | Ostrzeżenie, status OBSERWUJ (bursztyn) |
+| `--ms-error` | `#ff5147` | Błąd, kierunek SHORT (czerwony) |
+| `--ms-info` | `#388eff` | Informacja (niebieski) |
+
+**Uwaga:** Market Status używa motywu ciemnego (dark mode). Dla aplikacji o jasnym motywie (np. notatnik-mamy: `#FFF5E4`, `#5B2C8E`) należy przygotować wariant jasny zmiennych CSS.
 
 ## 3. Zmienne stylistyczne (CSS)
 

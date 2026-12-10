@@ -44,13 +44,23 @@ Adapter zwraca wyniki w formacie JSON, przykład:
 - Nie przenosimy danych ani nie zmieniamy baz danych.
 - Nie tworzymy integracji produkcyjnych między aplikacjami na tym etapie (tylko przygotowujemy architekturę i adaptery).
 
-## 6. Kolejność podłączania aplikacji
+## 6. Adaptery danych per aplikacja (szczegóły z audytu)
+
+| Aplikacja | Źródło danych | Mechanizm adaptera | Uwagi |
+|-----------|--------------|-------------------|-------|
+| Market Status | Pliki JSON w `output/` (`status.json`, `ohlc.json`, `candle_patterns.json`) | Adapter odczytuje pliki JSON, wystawia je przez HTTP (proxy serwerowe) | Brak API REST; serwer proxy wymagany |
+| notatnik-mamy | Firebase Realtime Database (`notatnik_mamy`) | Adapter Firebase z tokenem portalu, odczyt przez Firebase SDK | Reguły Firebase ograniczają do jednego e-maila właściciela; wymaga zmiany reguł dla多人 użytkowników |
+| KALKULATOR-EMERYTALNY | Firebase Realtime Database (`kalkulator_emerytalny_warianty`) | Proxy serwerowe (ukrycie klucza API widocznego w kodzie frontendowym) + adapter | Brak Auth w aplikacji; klucz API w kodzie |
+| MONOPOLY-GO---KARTY | Firebase Realtime Database (konta, albumy, karty) | Adapter Firebase + indeksator kart dla globalnej wyszukiwarki | Ten sam projekt Firebase co Kalkulator Emerytalny |
+
+## 7. Kolejność podłączania aplikacji
 
 Patrz `docs/ROADMAP.md`. Portal przygotowany do późniejszego podłączenia istniejących aplikacji bez przebudowy ich kodu.
 
-## 7. Decyzje architektoniczne (integracja)
+## 8. Decyzje architektoniczne (integracja)
 
 1. Każda aplikacja zachowuje własne repozytorium i własną technologię.
 2. Portal komunikuje się z aplikacjami przez API/adaptery, nie przez bezpośredni dostęp do kodu lub baz.
 3. Nie przepisujemy aplikacji na jedną technologię.
 4. Adaptery respektują uprawnienia użytkownika i aplikacji.
+5. Klucze API i sekrety nigdy nie są w kodzie frontendowym portalu.
