@@ -9,7 +9,7 @@
 | `VERSION` | Wersja systemu (obecnie `1.0.0`). |
 | `package.json` | Metadane, wersja i mapa wersji używanych przez aplikacje (`apps`). |
 | `css/variables.css` | Zmienne CSS: kolory, typografia, odstępy, z-index, przejścia, motywy. |
-| `css/components.css` | Komponenty: przyciski, modal, powiadomienia, wyszukiwarka, wykres, pola formularza, karty, tabele, badge, okna. |
+| `css/components.css` | Komponenty: przyciski, karty, tabele, formularze (pola, checkbox, radio), modale, powiadomienia (toast/alert), wyszukiwarka, wykres, badge, avatary, listy, breadcrumb, tabs, rozdzielanie stron, szkiełka ładowania, puste stany, stany przycisków (loading). |
 | `css/layout.css` | Układ: szkielet portalu, topbar, sidebar, główna treść, okna, responsywność. |
 | `css/ring3d.css` | Interaktywny pierścień 3D (nawigacja między aplikacjami) z widokiem fallback (kafełki). |
 | `sync.js` | Skrypt synchronizacji CSS do aplikacji. |
