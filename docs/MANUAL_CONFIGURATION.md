@@ -57,7 +57,7 @@ Każde repozytorium aplikacji: Settings → Secrets and variables → Actions:
 | `VITE_FIREBASE_APP_ID` | appId Firebase |
 | `VITE_FIREBASE_DATABASE_URL` | URL RTDB (opcjonalnie, dla notatnik-mamy i kalkulator) |
 | `VITE_OWNER_EMAIL` | `marcink0408@gmail.com` |
-| `VITE_SSO_BACKEND_URL` | publiczny adres backendu SSO (np. `https://sso-backend.render.com`) |
+| `VITE_SSO_BACKEND_URL` | publiczny adres backendu SSO (np. `https://marcin-platform-sso.onrender.com`) |
 
 Plik `.env` nie jest commitowany. W dev kopiuj `.env.example` na `.env` i uzupełnij.
 
@@ -66,7 +66,7 @@ Plik `.env` nie jest commitowany. W dev kopiuj `.env.example` na `.env` i uzupe�
 1. Wdróż `server.js` na darmowym hoście Node.js (np. Render, Railway, Koyeb) jako usługę HTTPS.
 2. Zmienne środowiskowe backendu:
    - `PORT` (np. 3000 lub PORT z hosta)
-   - `BACKEND_URL` (publiczny adres backendu, np. `https://sso-backend.render.com`)
+   - `BACKEND_URL` (publiczny adres backendu, np. `https://marcin-platform-sso.onrender.com`)
    - `COOKIE_DOMAIN` (opcjonalnie; pozostaw puste dla GitHub Pages na różnych ścieżkach tej samej domeny)
    - `CORS_ORIGIN` (np. `https://marcink0408-hue.github.io`)
    - `FIREBASE_PORTAL_PROJECT_ID` = `marcin-dom`

@@ -7,7 +7,7 @@ const admin = require('firebase-admin');
 
 const app = express();
 const PORT = parseInt(process.env.PORT || '3000', 10);
-const BACKEND_URL = process.env.BACKEND_URL;                        // np. https://sso.marcin-platform.example
+const BACKEND_URL = process.env.BACKEND_URL;                        // np. https://marcin-platform-sso.onrender.com
 const COOKIE_DOMAIN = process.env.COOKIE_DOMAIN;                    // np. .marcin-platform.example (opcjonalnie)
 const CORS_ORIGIN = process.env.CORS_ORIGIN;                        // lista originów z credentials: true
 const PORTAL_PROJECT_ID = process.env.FIREBASE_PORTAL_PROJECT_ID;   // projekt Firebase, w którym portal loguje użytkowników przez Google
@@ -157,7 +157,7 @@ app.get('/api/session/csrf-token', (req, res) => {
     token = makeCsrfToken();
     res.cookie(CSRF_COOKIE, token, { ...cookieOpts, sameSite: 'lax' });
   }
-  return res.json({ ok: true });
+  return res.json({ ok: true, csrfToken: token });
 });
 
 const corsOrigins = CORS_ORIGIN ? CORS_ORIGIN.split(',').map((s) => s.trim()).filter(Boolean) : [];

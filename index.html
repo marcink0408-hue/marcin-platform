@@ -132,8 +132,24 @@
       auth = getAuth(fApp);
     }
 
-    const SSO_BACKEND = '';
+    const SSO_BACKEND = 'https://marcin-platform-sso.onrender.com';
     const SESSION_COOKIE = 'marcin_session';
+    let csrfToken = null;
+
+    async function ensureCsrfToken() {
+      if (csrfToken) return csrfToken;
+      try {
+        const res = await fetch(SSO_BACKEND + '/api/session/csrf-token', {
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          csrfToken = data.csrfToken || null;
+        }
+      } catch { /* ignore */ }
+      return csrfToken;
+    }
 
     window.MARCIN_AUTH = {
       auth,
@@ -160,10 +176,11 @@
 
         if (SSO_BACKEND && this.idToken) {
           try {
+            const csrf = await ensureCsrfToken();
             const r = await fetch(SSO_BACKEND + '/api/session/login', {
               method: 'POST',
               credentials: 'include',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', ...(csrf ? { 'X-CSRF-Token': csrf } : {}) },
               body: JSON.stringify({ idToken: this.idToken }),
             });
             if (r.ok) { const d = await r.json(); this.ssoUser = d.user; }
@@ -183,7 +200,14 @@
           this.idToken = null;
         }
         if (SSO_BACKEND) {
-          try { await fetch(SSO_BACKEND + '/api/session/global-logout', { method: 'POST', credentials: 'include' }); } catch (e) { console.warn(e.message); }
+          try {
+            const csrf = await ensureCsrfToken();
+            await fetch(SSO_BACKEND + '/api/session/global-logout', {
+              method: 'POST',
+              credentials: 'include',
+              headers: { ...(csrf ? { 'X-CSRF-Token': csrf } : {}) },
+            });
+          } catch (e) { console.warn(e.message); }
         }
         this.ssoUser = null;
         this.notifyListeners();

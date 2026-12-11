@@ -25,7 +25,23 @@
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
 
-    const SSO_BACKEND = ''; // Adres backendu SSO (opcjonalny, tylko globalne wylogowanie / revokeRefreshTokens).
+    const SSO_BACKEND = 'https://marcin-platform-sso.onrender.com'; // Adres backendu SSO (opcjonalny, tylko globalne wylogowanie / revokeRefreshTokens).
+    let csrfToken = null;
+
+    async function ensureCsrfToken() {
+      if (csrfToken) return csrfToken;
+      try {
+        const res = await fetch(SSO_BACKEND + '/api/session/csrf-token', {
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          csrfToken = data.csrfToken || null;
+        }
+      } catch { /* ignore */ }
+      return csrfToken;
+    }
 
     window.MARCIN_AUTH = {
       auth,
@@ -53,12 +69,14 @@
           // Zarejestruj sesję w backendzie SSO (idToken) – tylko do globalnego wylogowania.
           if (SSO_BACKEND && this.idToken) {
             try {
+              const csrf = await ensureCsrfToken();
               await fetch(SSO_BACKEND + '/api/session/login', {
                 method: 'POST',
-                credentials: 'omit',
+                credentials: 'include',
                 headers: {
                   'Content-Type': 'application/json',
                   'Authorization': 'Bearer ' + this.idToken,
+                  ...(csrf ? { 'X-CSRF-Token': csrf } : {}),
                 },
                 body: JSON.stringify({ idToken: this.idToken }),
               });
@@ -76,12 +94,14 @@
         // Globalne wylogowanie: backend unieważnia refresh tokens we wszystkich projektach Firebase.
         if (SSO_BACKEND && this.idToken) {
           try {
+            const csrf = await ensureCsrfToken();
             await fetch(SSO_BACKEND + '/api/session/global-logout', {
               method: 'POST',
-              credentials: 'omit',
+              credentials: 'include',
               headers: {
                 'Content-Type': 'application/json',
                 'Authorization': 'Bearer ' + this.idToken,
+                ...(csrf ? { 'X-CSRF-Token': csrf } : {}),
               },
             });
           } catch (e) { console.warn('[MARCIN_AUTH] Błąd globalnego wylogowania:', e.message); }
