@@ -30,7 +30,48 @@ Wszystkie aplikacje działają na tej samej domenie (`marcink0408-hue.github.io`
 4. Aplikacje Monopoly GO i Kalkulator Emerytalny (dane w projekcie `monopoly-go-c374f`): po zalogowaniu w `marcin-dom` wymieniają ID token na Firebase Custom Token dla `monopoly-go-c374f` (`POST /api/session/custom-token`) i wywołują `signInWithCustomToken` w osobnej instancji Auth tego projektu, dzięki czemu reguły RTDB (`auth != null && auth.token.email === 'marcink0408@gmail.com' && auth.token.email_verified === true`) działają.
 5. Wylogowanie z dowolnej aplikacji (`POST /api/session/global-logout`) czyści ciasteczko sesji, odwołuje `revokeRefreshTokens(uid)` we WSZYSTKIE skonfigurowane projekty Firebase (`marcin-dom` i `monopoly-go-c374f`) i wyloukowuje Firebase Auth lokalnie — dostęp jest unieważniony we wszystkich aplikacjach.
 
-## Ograniczenia obecnego hostingu
+## Centralny pulpit (dashboard)
+
+Portal główny (`marcin-platform/portal/src/index.html`) pełni rolę centralnego pulpitu ekosystemu. Zawiera:
+
+| Komponent | Opis |
+|-----------|------|
+| Pierścień 3D | Interaktywna nawigacja między aplikacjami, generowana dynamicznie z `MARCIN_REGISTRY`. Obsługuje mysz, dotyk i klawiaturę. |
+| Szybki dostęp | Siatka kafelków aplikacji z rejestru, zawsze widoczna. |
+| Boczne menu | Nawigacja po portalu i aplikacjach, zwijane na małych ekranach. |
+| Globalna wyszukiwarka | Pole w topbarze, przeszukuje rejestr aplikacji i zarejestrowane adaptery wyszukiwania. |
+| Centralny asystent AI | Panel czatu dostępny z każdego miejsca przez FAB i przycisk w topbarze. Architektura z plugowalnym dostawcą modelu i adapterami aplikacji. |
+| Powiadomienia | Centrum powiadomień z licznikiem nieprzeczytanych, źródłem, datą, treścią i linkiem do aplikacji. |
+| Ustawienia użytkownika | Panel z danymi konta, listą aplikacji ekosystemu i informacjami o design systemie. |
+| System okien | Mechanizm okien szczegółowych (przesuwane, maksymalizowane, zamykane). |
+
+Rejestr aplikacji (`portal/src/js/app-registry.js`) jest centralnym źródłem metadanych dla wszystkich aplikacji. Każda aplikacja jest rejestrowana z: id, tytuł, opis, ikona, URL, kolor, grupa, kategoria, wersja, status, oraz flagi integracyjne (`aiIntegration`, `searchAdapter`, `notificationAdapter`).
+
+## Centralny asystent AI
+
+Asystent AI (`portal/src/js/ai-assistant.js`) implementuje architekturę modułową z rozdzieleniem odpowiedzialności:
+
+| Warstwa | Odpowiedzialność | Plik |
+|----------|------------------|------|
+| Interfejs rozmowy | Panel czatu, historia wiadomości, pole wpisywania, stany ładowania i błędów | `ai-assistant.js` |
+| Zarządzanie kontekstem | Bieżąca aplikacja użytkownika, kontekst sesji, dane użytkownika | `ai-assistant.js` |
+| Historia rozmów | Przechowywanie wiadomości w pamięci sesji, możliwość nowej rozmowy | `ai-assistant.js` |
+| Dostawca modelu AI | Abstrakcja `AIModelProvider` – wymienny bez zmiany UI i integracji | `ai-assistant.js` |
+| Integracje z aplikacjami | Adaptery `AppAdapter` – każda aplikacja może zarejestrować własny adapter | `ai-assistant.js` |
+
+Domyślnie używany jest `DemoProvider` – szkielet architektoniczny bez rzeczywistego dostawcy modelu. Aby podłączyć prawdziwy model AI, należy zaimplementować klasę dziedziczącą po `AIModelProvider` i zarejestrować ją przez `MARCIN_AI_ASSISTANT.setProvider()`.
+
+Brak kluczy API w kodzie frontendowym. Brak płatnych usług. Brak fikcyjnych endpointów.
+
+## Globalna wyszukiwarka
+
+Wyszukiwarka (`portal/src/js/global-search.js`) używa rozszerzalnego mechanizmu dostawców (`SearchProvider`). Każda aplikacja może zarejestrować własny adapter wyszukiwania przez `MARCIN_GLOBAL_SEARCH.registerProvider()`. Wyniki zawierają nazwę źródła, nazwę aplikacji, opis i URL do przejścia. Nie pokazuje fikcyjnych wyników – jeśli aplikacja nie ma zarejestrowanego providera, nie jest symulowane przeszukiwanie.
+
+## Powiadomienia
+
+Centrum powiadomień (`portal/src/js/notifications.js`) prezentuje powiadomienia z aplikacji. Każda aplikacja może zarejestrować adapter powiadomień przez `MARCIN_NOTIFICATIONS.registerAdapter()`. Jeśli aplikacja nie ma adaptera, integracja jest oznaczana jako niepodłączona. Nie wymyśla powiadomień.
+
+Ograniczenia obecnego hostingu
 
 Aplikacje są na różnych ścieżkach tej samej domeny (`marcink0408-hue.github.io/*`). Firebase Auth współdzieli sesję przez IndexedDB w ramach jednej domeny — nie wymaga to ciasteczek third-party. Backend SSO (custom tokeny, globalne wylogowanie) wymaga wdrożenia na hoście HTTPS i ustawienia `VITE_SSO_BACKEND_URL`. Do momentu wdrożenia backendu aplikacje działają z własnym logowaniem Google (Firebase Auth), bez centralnego zarządzania sesją i bez globalnego wylogowania.
 

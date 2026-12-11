@@ -10,7 +10,55 @@ Przykłady pytań obsługiwanych przez asystenta:
 - "Sprawdź dane finansowe MARCIN DOM."
 - "Przeanalizuj scenariusz emerytalny z kalkulatora."
 
-## 2. Model dostępu do danych (kluczowe)
+## 2. Implementacja (stan obecny)
+
+Plik: `marcin-platform/portal/src/js/ai-assistant.js`
+
+Asystent został zaimplementowany jako moduł `MARCIN_AI_ASSISTANT` z następującymi componentami:
+
+### Interfejs rozmowy (UI)
+- Panel boczny otwierany z każdego miejsca portalu (przycisk FAB w prawym dolnym rogu oraz ikona w topbarze)
+- Historia rozmowy z wiadomościami użytkownika i asystenta
+- Pole wpisywania wiadomości z obsługą Enter (wysyłanie) i Shift+Enter (nowa linia)
+- Automatyczne przewijanie do najnowszej wiadomości
+- Stan oczekiwania na odpowiedź (przycisk "Wyślij" zablokowany)
+- Komunikaty o błędach
+- Przycisk "Nowa rozmowa" (czyszczenie historii)
+- Przycisk zamknięcia panelu
+
+### Zarządzanie kontekstem
+- `setAppContext(appContext)` – ustawia kontekst bieżącej aplikacji (id, tytuł, URL)
+- `clearAppContext()` – czyści kontekst
+- Kontekst jest przekazywany do dostawcy modelu i adapterów aplikacji
+
+### Historia rozmów
+- Wiadomości przechowywane w pamięci sesji (tablica w stanie modułu)
+- `startNewConversation()` – resetuje historię i identyfikator rozmowy
+- Wiadomości są renderowane z sygnaturą czasową
+
+### Dostawca modelu AI (abstrakcja)
+Klasa `AIModelProvider` definiuje interfejs:
+- `generateResponse(messages, context)` – zwraca odpowiedź modelu
+- `isAvailable()` – sprawdza czy dostawca jest skonfigurowany
+
+Domyślnie używany jest `DemoProvider` – szkielet architektoniczny informujący o konieczności konfiguracji prawdziwego dostawcy. Nie wykonuje żadnych operacji AI.
+
+Aby podłączyć prawdziwy model:
+1. Zaimplementować klasę dziedziczącą po `AIModelProvider`
+2. Zarejestrować przez `MARCIN_AI_ASSISTANT.setProvider(mójProvider)`
+
+### Integracje z aplikacjami (adaptery)
+Klasa `AppAdapter` definiuje interfejs:
+- `search(query)` – wyszukiwanie w aplikacji (dla globalnej wyszukiwarki)
+- `fetchContext(query, context)` – pobieranie kontekstu dla asystenta AI
+- `fetchNotifications()` – pobieranie powiadomień
+- `isAvailable()` – sprawdzenie czy adapter jest aktywny
+
+Adaptery rejestruje się przez `MARCIN_AI_ASSISTANT.registerAdapter(adapter)`.
+
+Obecnie żadna aplikacja nie ma zaimplementowanego adaptera – flaga `aiIntegration: false` w rejestrze aplikacji.
+
+## 3. Model dostępu do danych (kluczowe)
 
 - Asystent AI **nie ma automatycznego dostępu do wszystkich baz** tylko dlatego, że działa w jednym portalu.
 - Każde zapytanie asystenta jest filtrowane przez:
@@ -20,34 +68,28 @@ Przykłady pytań obsługiwanych przez asystenta:
 - Asystent wywołuje API aplikacji (przez adaptery danych) tylko w zakresie, w jakim użytkownik ma prawo do tych danych.
 - Brak dostępu asystenta do baz aplikacji poza ich publicznym/chronionym API.
 
-## 3. Komponenty architektury asystenta
-
-| Komponent | Odpowiedzialność |
-|-----------|------------------|
-| Interfejs czatu (portal + aplikacje) | Pole wpisania pytania, historia rozmowy, wyświetlanie odpowiedzi. |
-| Centralny serwis AI | Otrzymuje pytanie, identyfikuje intencję, wybiera aplikacje źródłowe, koordynuje odpowiedź. |
-| Adaptery danych aplikacji | Tłumaczą zapytanie asystenta na wywołanie API danej aplikacji i przetwarzają odpowiedź na wspólny format. |
-| Warstwa uprawnień | Sprawdza, czy użytkownik może odczytać żądane dane z danej aplikacji. |
-| Warstwa kontekstu | Pamięta, z której aplikacji pochodzi użytkownik i jakie dane już zostały pokazane w tej sesji. |
-
 ## 4. Przepływ zapytania
 
-1. Użytkownik wpisuje pytanie w portalu lub aplikacji (np. "gdzie jest karta X?").
-2. Serwis AI identyfikuje intencję i wymagane aplikacje (np. MONOPOLY GO).
-3. Warstwa uprawnień weryfikuje dostęp użytkownika do danych Monopoly GO.
-4. Adapter danych Monopoly GO wywołuje API aplikacji MONOPOLY GO z tokenem użytkownika.
-5. Wynik zwracany do serwisu AI, który formułuje odpowiedź po polsku.
-6. Odpowiedź wyświetlana w interfejsie czatu z linkiem do otwarcia odpowiedniej aplikacji/karty.
+1. Użytkownik wpisuje pytanie w panelu asystenta w portalu.
+2. Asystent przygotowuje kontekst (bieżąca aplikacja, dane użytkownika, lista dostępnych aplikacji).
+3. Adaptery aplikacji z włączoną integracją AI są zapytane o kontekstowe dane.
+4. Dane z adapterów są dołączane do zapytania wysyłanego do dostawcy modelu.
+5. Dostawca modelu generuje odpowiedź.
+6. Odpowiedź jest wyświetlana w interfejsie czatu.
 
 ## 5. Stan na tym etapie
 
-- **Tylko architektura** – nie implementujemy jeszcze kosztownych integracji AI.
+- **Zaimplementowany szkielet architektoniczny** – interfejs, kontekst, historia, abstrakcja dostawcy modelu i adaptery aplikacji.
+- Brak rzeczywistego dostawcy modelu AI (używany jest `DemoProvider`).
+- Brak adapterów aplikacji – wszystkie aplikacje mają `aiIntegration: false` w rejestrze.
 - Nie wdrażamy płatnych modeli AI ani usług chmurowych AI bez zgody użytkownika.
-- Adaptery danych i warstwa uprawnień przygotowane do późniejszego podłączenia serwisu AI.
+- Brak kluczy API w kodzie frontendowym.
 
 ## 6. Decyzje architektoniczne (asystent AI)
 
 1. Jeden asystent dla całego ekosystemu, dostępny z portalu i aplikacji.
 2. Asystent rozumie kontekst aplikacji źródłowej i może łączyć dane z wielu aplikacji.
 3. Dostęp do danych kontrolowany przez uprawnienia użytkownika i aplikacji – brak automatycznego dostępu do wszystkich baz.
-4. Na tym etapie brak wdrożenia kosztownych integracji AI; dokumentacja przygotowuje fundament pod przyszłą implementację.
+4. Dostawca modelu jest wymienny bez zmiany UI i integracji.
+5. Brak kluczy API w kodzie frontendowym.
+6. Brak płatnych usług bez zgody użytkownika.

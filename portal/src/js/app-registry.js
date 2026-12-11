@@ -1,5 +1,5 @@
 /**
- * MARCIN PLATFORM – Rejestr aplikacji i segmentów pierścienia 3D
+ * MARCIN PLATFORM – Centralny rejestr aplikacji i metadanych integracyjnych
  *
  * Mechanizm rejestrowania aplikacji oraz ich segmentów w centralej pulpitowej
  * nawigacji (pierścień 3D). Liczba segmentów jest dynamiczna – każda nowo
@@ -7,8 +7,14 @@
  * istniejącego kodu.
  *
  * Aplikacje pozostają niezależnymi repozytoriami. Rejestr przechowuje tylko
- * metadane nawigacyjne (tytuł, opis, ikona, URL, kolor segmentu) – nie dane
- * biznesowe ani logikę aplikacji.
+ * metadane nawigacyjne i integracyjne – nie dane biznesowe ani logikę aplikacji.
+ *
+ * Pola integracyjne (używane przez asystenta AI, wyszukiwarkę, powiadomienia):
+ *   aiIntegration    – czy aplikacja udostępnia dane dla asystenta AI (boolean)
+ *   searchAdapter    – czy aplikacja ma adapter wyszukiwania (boolean)
+ *   notificationAdapter – czy aplikacja ma adapter powiadomień (boolean)
+ *   version          – wersja aplikacji (string, opcjonalnie)
+ *   category         – kategoria aplikacji (string)
  */
 
 const MARCIN_REGISTRY = (function () {
@@ -57,7 +63,58 @@ const MARCIN_REGISTRY = (function () {
     return true;
   }
 
-  return { register, get, getAll, getVisible, count, indexOf, unregister };
+  // Aplikacje z włączoną integracją AI
+  function getAIEnabled() {
+    return order
+      .map((id) => ({ id, ...apps.get(id) }))
+      .filter((app) => app.aiIntegration === true && app.visible !== false);
+  }
+
+  // Aplikacje z adapterem wyszukiwania
+  function getSearchEnabled() {
+    return order
+      .map((id) => ({ id, ...apps.get(id) }))
+      .filter((app) => app.searchAdapter === true && app.visible !== false);
+  }
+
+  // Aplikacje z adapterem powiadomień
+  function getNotificationEnabled() {
+    return order
+      .map((id) => ({ id, ...apps.get(id) }))
+      .filter((app) => app.notificationAdapter === true && app.visible !== false);
+  }
+
+  // Aplikacje po grupie
+  function getByGroup(group) {
+    return order
+      .map((id) => ({ id, ...apps.get(id) }))
+      .filter((app) => app.group === group && app.visible !== false);
+  }
+
+  // Wszystkie grupy
+  function getGroups() {
+    const groups = new Set();
+    order.forEach((id) => {
+      const app = apps.get(id);
+      if (app.group) groups.add(app.group);
+    });
+    return Array.from(groups);
+  }
+
+  return {
+    register,
+    get,
+    getAll,
+    getVisible,
+    count,
+    indexOf,
+    unregister,
+    getAIEnabled,
+    getSearchEnabled,
+    getNotificationEnabled,
+    getByGroup,
+    getGroups,
+  };
 })();
 
 MARCIN_REGISTRY.register('market-status', {
@@ -67,8 +124,13 @@ MARCIN_REGISTRY.register('market-status', {
   icon: '📈',
   color: '#e32619',
   group: 'trading',
+  category: 'Finanse',
+  version: '3.0',
   visible: true,
-  status: 'w_drożeniu', // Ustawione ręcznie po włączeniu GitHub Pages
+  status: 'aktywna',
+  aiIntegration: false,
+  searchAdapter: false,
+  notificationAdapter: false,
 });
 
 MARCIN_REGISTRY.register('marcin-dom', {
@@ -78,8 +140,13 @@ MARCIN_REGISTRY.register('marcin-dom', {
   icon: '🏠',
   color: '#388eff',
   group: 'dom',
+  category: 'Produktywność',
+  version: '1.0',
   visible: true,
-  status: 'w_drożeniu',
+  status: 'aktywna',
+  aiIntegration: false,
+  searchAdapter: false,
+  notificationAdapter: false,
 });
 
 MARCIN_REGISTRY.register('monopoly-go-karty', {
@@ -89,8 +156,13 @@ MARCIN_REGISTRY.register('monopoly-go-karty', {
   icon: '🃏',
   color: '#f0c419',
   group: 'gra',
+  category: 'Rozrywka',
+  version: '1.0',
   visible: true,
-  status: 'w_drożeniu',
+  status: 'aktywna',
+  aiIntegration: false,
+  searchAdapter: false,
+  notificationAdapter: false,
 });
 
 MARCIN_REGISTRY.register('kalkulator-emerytalny', {
@@ -100,6 +172,11 @@ MARCIN_REGISTRY.register('kalkulator-emerytalny', {
   icon: '💰',
   color: '#3b82f6',
   group: 'finanse',
+  category: 'Finanse',
+  version: '1.0',
   visible: true,
-  status: 'w_drożeniu',
+  status: 'aktywna',
+  aiIntegration: false,
+  searchAdapter: false,
+  notificationAdapter: false,
 });

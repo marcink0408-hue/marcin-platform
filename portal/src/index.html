@@ -188,7 +188,203 @@
     grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
     gap: var(--ms-spacing-md);
   }
-  </style>
+
+  /* ── Centralny asystent AI ── */
+  .ai-assistant-fab {
+    position: fixed;
+    bottom: var(--ms-spacing-xl);
+    right: var(--ms-spacing-xl);
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--ms-color-primary);
+    color: var(--ms-text-inverse);
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    box-shadow: var(--ms-shadow-lg);
+    z-index: var(--ms-z-fixed);
+    transition: transform var(--ms-transition-fast), background var(--ms-transition-fast);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ai-assistant-fab:hover {
+    transform: scale(1.1);
+    background: var(--ms-color-primary-hover);
+  }
+
+  .ai-assistant-panel {
+    position: fixed;
+    bottom: var(--ms-spacing-xl);
+    right: var(--ms-spacing-xl);
+    width: 32rem;
+    height: 40rem;
+    background: var(--ms-bg-window);
+    border: 1px solid var(--ms-border-color);
+    border-radius: var(--ms-border-radius-xl);
+    box-shadow: var(--ms-shadow-window);
+    display: flex;
+    flex-direction: column;
+    z-index: var(--ms-z-modal);
+    transition: transform var(--ms-transition-base), opacity var(--ms-transition-base);
+  }
+  .ai-assistant-panel.hidden { display: none; }
+
+  .ai-assistant-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--ms-spacing-md) var(--ms-spacing-lg);
+    border-bottom: 1px solid var(--ms-border-color);
+    background: var(--ms-bg-sidebar-hover);
+    border-top-left-radius: var(--ms-border-radius-xl);
+    border-top-right-radius: var(--ms-border-radius-xl);
+  }
+  .ai-assistant-header h3 { margin: 0; font-size: var(--ms-font-size-lg); font-weight: var(--ms-font-weight-semibold); color: var(--ms-text-primary); }
+  .ai-assistant-actions { display: flex; gap: var(--ms-spacing-xs); }
+
+  .ai-assistant-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--ms-spacing-lg);
+    background: var(--ms-bg-body);
+    display: flex;
+    flex-direction: column;
+    gap: var(--ms-spacing-md);
+  }
+
+  .ai-message {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ms-spacing-xs);
+    max-width: 80%;
+  }
+  .ai-message.ai-user { align-self: flex-end; }
+  .ai-message.ai-assistant { align-self: flex-start; }
+  .ai-message.ai-empty {
+    align-self: center;
+    color: var(--ms-text-muted);
+    font-size: var(--ms-font-size-sm);
+    padding: var(--ms-spacing-md);
+    text-align: center;
+    max-width: 100%;
+  }
+
+  .ai-message-content {
+    padding: var(--ms-spacing-sm) var(--ms-spacing-md);
+    border-radius: var(--ms-border-radius-lg);
+    font-size: var(--ms-font-size-sm);
+    line-height: var(--ms-line-height-base);
+    white-space: pre-wrap;
+  }
+  .ai-message.ai-user .ai-message-content {
+    background: var(--ms-color-primary);
+    color: var(--ms-text-inverse);
+    border-bottom-right-radius: var(--ms-border-radius-sm);
+  }
+  .ai-message.ai-assistant .ai-message-content {
+    background: var(--ms-bg-card);
+    color: var(--ms-text-primary);
+    border: 1px solid var(--ms-border-color);
+    border-bottom-left-radius: var(--ms-border-radius-sm);
+  }
+
+  .ai-message-time {
+    font-size: var(--ms-font-size-xs);
+    color: var(--ms-text-muted);
+    align-self: flex-end;
+  }
+  .ai-message-source {
+    font-size: var(--ms-font-size-xs);
+    color: var(--ms-text-muted);
+    font-style: italic;
+    margin-top: var(--ms-spacing-xs);
+  }
+
+  .ai-assistant-footer {
+    display: flex;
+    gap: var(--ms-spacing-sm);
+    padding: var(--ms-spacing-md);
+    background: var(--ms-bg-sidebar-hover);
+    border-top: 1px solid var(--ms-border-color);
+    border-bottom-left-radius: var(--ms-border-radius-xl);
+    border-bottom-right-radius: var(--ms-border-radius-xl);
+  }
+
+  .ai-input {
+    flex: 1;
+    padding: var(--ms-spacing-sm) var(--ms-spacing-md);
+    font-family: inherit;
+    font-size: var(--ms-font-size-base);
+    color: var(--ms-text-primary);
+    background-color: var(--ms-bg-input);
+    border: 1px solid var(--ms-border-color);
+    border-radius: var(--ms-border-radius);
+    resize: none;
+    min-height: 2rem;
+    max-height: 6rem;
+  }
+  .ai-input:focus { outline: none; border-color: var(--ms-border-color-focus); }
+
+  .ai-error {
+    padding: var(--ms-spacing-sm) var(--ms-spacing-md);
+    background: var(--ms-error-bg);
+    color: var(--ms-error-text);
+    border-radius: var(--ms-border-radius);
+    font-size: var(--ms-font-size-sm);
+    margin: 0 var(--ms-spacing-lg);
+  }
+
+  /* ── Panel powiadomień ── */
+  .notifications-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--ms-spacing-md) var(--ms-spacing-lg);
+    border-bottom: 1px solid var(--ms-border-color);
+    background: var(--ms-bg-sidebar-hover);
+    border-top-left-radius: var(--ms-border-radius-xl);
+    border-top-right-radius: var(--ms-border-radius-xl);
+  }
+  .notifications-header h3 { margin: 0; font-size: var(--ms-font-size-lg); font-weight: var(--ms-font-weight-semibold); color: var(--ms-text-primary); }
+  .notifications-body { flex: 1; overflow-y: auto; padding: var(--ms-spacing-md); background: var(--ms-bg-body); }
+  .notifications-footer { padding: var(--ms-spacing-sm) var(--ms-spacing-lg); border-top: 1px solid var(--ms-border-color); background: var(--ms-bg-body); }
+  .notifications-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--ms-spacing-xl); text-align: center; color: var(--ms-text-muted); }
+  .notifications-empty .empty-icon { font-size: 3rem; margin-bottom: var(--ms-spacing-md); }
+  .notification-item { display: flex; gap: var(--ms-spacing-sm); padding: var(--ms-spacing-sm); border-radius: var(--ms-border-radius); cursor: pointer; transition: background var(--ms-transition-fast); }
+  .notification-item.unread { background: var(--ms-bg-sidebar-hover); border-left: 3px solid var(--ms-color-primary); }
+  .notification-item:hover { background: var(--ms-bg-sidebar-active); }
+  .notification-content { flex: 1; display: flex; flex-direction: column; gap: var(--ms-spacing-xs); }
+  .notification-title { font-size: var(--ms-font-size-sm); font-weight: var(--ms-font-weight-semibold); color: var(--ms-text-primary); }
+  .notification-meta { display: flex; gap: var(--ms-spacing-sm); font-size: var(--ms-font-size-xs); color: var(--ms-text-muted); }
+  .notification-text { font-size: var(--ms-font-size-xs); color: var(--ms-text-secondary); line-height: var(--ms-line-height-base); }
+  .notification-actions { display: flex; align-items: center; gap: var(--ms-spacing-xs); flex-shrink: 0; }
+  .notification-dot { width: 0.5rem; height: 0.5rem; background: var(--ms-color-primary); border-radius: 50%; }
+
+  /* ── Panel ustawień ── */
+  .settings-header { display: flex; align-items: center; justify-content: space-between; padding: var(--ms-spacing-md) var(--ms-spacing-lg); border-bottom: 1px solid var(--ms-border-color); background: var(--ms-bg-sidebar-hover); border-top-left-radius: var(--ms-border-radius-xl); border-top-right-radius: var(--ms-border-radius-xl); }
+  .settings-header h3 { margin: 0; font-size: var(--ms-font-size-lg); font-weight: var(--ms-font-weight-semibold); color: var(--ms-text-primary); }
+  .settings-body { flex: 1; overflow-y: auto; padding: var(--ms-spacing-lg); background: var(--ms-bg-body); display: flex; flex-direction: column; gap: var(--ms-spacing-lg); }
+  .settings-footer { padding: var(--ms-spacing-md) var(--ms-spacing-lg); border-top: 1px solid var(--ms-border-color); background: var(--ms-bg-body); display: flex; justify-content: flex-end; }
+  .settings-section { display: flex; flex-direction: column; gap: var(--ms-spacing-sm); }
+  .settings-section h4 { margin: 0 0 var(--ms-spacing-xs) 0; font-size: var(--ms-font-size-sm); font-weight: var(--ms-font-weight-semibold); color: var(--ms-text-primary); text-transform: uppercase; letter-spacing: var(--ms-letter-spacing-tight); }
+  .setting-row { display: flex; justify-content: space-between; align-items: center; padding: var(--ms-spacing-sm) var(--ms-spacing-md); background: var(--ms-bg-card); border: 1px solid var(--ms-border-color); border-radius: var(--ms-border-radius); font-size: var(--ms-font-size-sm); }
+  .setting-label { color: var(--ms-text-muted); }
+  .setting-value { color: var(--ms-text-primary); font-weight: var(--ms-font-weight-medium); }
+
+  /* ── Wyniki wyszukiwarki ── */
+  .search-results { position: absolute; top: calc(100% + 8px); right: 0; width: 36rem; background: var(--ms-bg-card); border: 1px solid var(--ms-border-color); border-radius: var(--ms-border-radius); box-shadow: var(--ms-shadow-lg); z-index: var(--ms-z-popover); max-height: 30rem; overflow-y: auto; display: none; }
+  .search-results.open { display: block; }
+  .search-result-item { display: flex; align-items: center; gap: var(--ms-spacing-sm); padding: var(--ms-spacing-sm) var(--ms-spacing-md); color: var(--ms-text-primary); font-size: var(--ms-font-size-sm); transition: background var(--ms-transition-fast); text-decoration: none; }
+  .search-result-item:hover { background: var(--ms-bg-sidebar-hover); }
+  .search-result-item.active { background: var(--ms-bg-sidebar-active); border-left: 3px solid var(--ms-color-primary); }
+  .search-result-item.search-empty { color: var(--ms-text-muted); padding: var(--ms-spacing-md); }
+  .search-result-icon { font-size: 1.5rem; flex-shrink: 0; }
+  .search-result-info { flex: 1; display: flex; flex-direction: column; gap: var(--ms-spacing-xs); }
+  .search-result-title { font-weight: var(--ms-font-weight-semibold); color: var(--ms-text-primary); }
+  .search-result-app { font-size: var(--ms-font-size-xs); color: var(--ms-text-muted); }
+  .search-result-desc { font-size: var(--ms-font-size-xs); color: var(--ms-text-secondary); line-height: var(--ms-line-height-base); }
 </head>
 <body>
   <div class="app-shell">
@@ -203,10 +399,18 @@
         <button type="button" class="search-clear" id="searchClear" title="Wyczyść" aria-label="Wyczyść wyszukiwarkę">&#215;</button>
       </div>
       <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="aiAssistantBtn" aria-label="Centralny asystent AI" title="Asystent AI">
+          &#x1F916;
+          <span class="visually-hidden">Centralny asystent AI</span>
+        </button>
         <button type="button" class="btn btn-ghost btn-sm" id="notificationsBtn" aria-label="Powiadomienia" aria-expanded="false">
           &#x1F514;
-          <span class="badge dot" style="background-color:var(--ms-error);"></span>
+          <span class="badge dot" id="notificationsBadge" style="background-color:var(--ms-error); display:none;"></span>
           <span class="visually-hidden">Powiadomienia</span>
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" id="settingsBtn" aria-label="Ustawienia użytkownika" title="Ustawienia">
+          &#x2699;
+          <span class="visually-hidden">Ustawienia użytkownika</span>
         </button>
         <button type="button" class="btn btn-ghost btn-sm" id="authLoginBtn" aria-label="Zaloguj przez Google (SSO)" style="display:none;">
           &#x1F464; Zaloguj
@@ -278,9 +482,101 @@
       </main>
     </div>
     <div class="app-windows" id="appWindows"></div>
+
+    <!-- ── Centralny asystent AI ── -->
+    <div id="aiAssistantContainer">
+      <button type="button" id="aiAssistantToggle" class="ai-assistant-fab" aria-label="Otwórz asystenta AI" title="Asystent AI">
+        &#x1F916;
+      </button>
+      <div id="aiAssistantPanel" class="ai-assistant-panel hidden">
+        <div class="ai-assistant-header">
+          <h3>Asystent AI</h3>
+          <div class="ai-assistant-actions">
+            <button type="button" id="aiNewChat" class="btn btn-ghost btn-sm" title="Nowa rozmowa">&#x2709;</button>
+            <button type="button" id="aiCloseBtn" class="btn btn-ghost btn-sm" title="Zamknij">✕</button>
+          </div>
+        </div>
+        <div class="ai-assistant-body">
+          <div id="aiMessages" class="ai-messages"></div>
+          <div id="aiErrorMsg" class="ai-error" style="display:none;"></div>
+        </div>
+        <div class="ai-assistant-footer">
+          <input type="text" id="aiInput" class="ai-input" placeholder="Wpisz wiadomość do asystenta AI…" aria-label="Wiadomość do asystenta AI" />
+          <button type="button" id="aiSendBtn" class="btn btn-primary btn-sm" aria-label="Wyślij wiadomość">Wyślij</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Panel powiadomień ── -->
+    <div id="notificationsPanel" class="notifications-panel hidden">
+      <div class="notifications-header">
+        <h3>Powiadomienia</h3>
+        <button type="button" id="notificationsClose" class="btn btn-ghost btn-sm" aria-label="Zamknij">✕</button>
+      </div>
+      <div class="notifications-body">
+        <div class="notifications-empty" id="notificationsEmpty" style="display:none;">
+          <div class="empty-icon">🔔</div>
+          <div>Brak powiadomień</div>
+        </div>
+        <div class="notifications-list" id="notificationsList"></div>
+      </div>
+      <div class="notifications-footer">
+        <button type="button" id="notificationsMarkAll" class="btn btn-ghost btn-sm">Oznacz wszystkie jako przeczytane</button>
+      </div>
+    </div>
+
+    <!-- ── Panel ustawień ── -->
+    <div id="settingsPanel" class="settings-panel hidden">
+      <div class="settings-header">
+        <h3>Ustawienia użytkownika</h3>
+        <button type="button" id="settingsCloseBtn" class="btn btn-ghost btn-sm" aria-label="Zamknij">✕</button>
+      </div>
+      <div class="settings-body">
+        <div class="settings-section">
+          <h4>Konto</h4>
+          <div class="setting-row">
+            <span class="setting-label">Użytkownik</span>
+            <span id="settingUser" class="setting-value">—</span>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">E-mail</span>
+            <span id="settingEmail" class="setting-value">—</span>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Stan uwierzytelnienia</span>
+            <span id="settingAuthStatus" class="setting-value">—</span>
+          </div>
+        </div>
+        <div class="settings-section">
+          <h4>Aplikacje ekosystemu</h4>
+          <div id="settingsAppsList"></div>
+        </div>
+        <div class="settings-section">
+          <h4>Design system</h4>
+          <div class="setting-row">
+            <span class="setting-label">Wersja</span>
+            <span class="setting-value">1.0.0 (design-system/)</span>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Motyw</span>
+            <span class="setting-value">Ciemny / Jasny</span>
+          </div>
+        </div>
+      </div>
+      <div class="settings-footer">
+        <button type="button" id="settingsCloseBtn2" class="btn btn-secondary">Zamknij</button>
+      </div>
+    </div>
+
+    <!-- Wyniki wyszukiwarki (wstrzykiwane przez JS) -->
+    <div id="searchResults" class="search-results hidden" style="display:none;"></div>
+
   </div>
   <script src="js/app-registry.js"></script>
   <script src="js/ring3d.js"></script>
+  <script src="js/ai-assistant.js"></script>
+  <script src="js/global-search.js"></script>
+  <script src="js/notifications.js"></script>
   <script>
     const sidebarToggle = document.getElementById('sidebarToggle');
     const appSidebar = document.getElementById('appSidebar');
@@ -523,6 +819,104 @@
           console.error('[Portal] Błąd wylogowania SSO:', err);
         }
       });
+    }
+
+    // ── Inicjalizacja modułów portalu ──
+    function initPortalModules() {
+      // Centralny asystent AI
+      if (typeof MARCIN_AI_ASSISTANT !== 'undefined') {
+        MARCIN_AI_ASSISTANT.init();
+      }
+
+      // Globalna wyszukiwarka
+      if (typeof MARCIN_GLOBAL_SEARCH !== 'undefined') {
+        MARCIN_GLOBAL_SEARCH.init();
+      }
+
+      // Centrum powiadomień
+      if (typeof MARCIN_NOTIFICATIONS !== 'undefined') {
+        MARCIN_NOTIFICATIONS.init();
+      }
+
+      // Przycisk asystenta AI (topbar)
+      const aiBtn = document.getElementById('aiAssistantBtn');
+      if (aiBtn && typeof MARCIN_AI_ASSISTANT !== 'undefined') {
+        aiBtn.addEventListener('click', () => {
+          MARCIN_AI_ASSISTANT.togglePanel();
+        });
+      }
+
+      // Przycisk powiadomień
+      const notifBtn = document.getElementById('notificationsBtn') || document.getElementById('notificationsToggle');
+      if (notifBtn && typeof MARCIN_NOTIFICATIONS !== 'undefined') {
+        notifBtn.addEventListener('click', () => {
+          MARCIN_NOTIFICATIONS.togglePanel();
+          MARCIN_NOTIFICATIONS.loadFromAdapters();
+        });
+      }
+
+      // Przycisk ustawień
+      const settingsBtn = document.getElementById('settingsBtn');
+      const settingsPanel = document.getElementById('settingsPanel');
+      const settingsCloseBtn = document.getElementById('settingsCloseBtn');
+      const settingsCloseBtn2 = document.getElementById('settingsCloseBtn2');
+      if (settingsBtn && settingsPanel) {
+        settingsBtn.addEventListener('click', () => {
+          settingsPanel.classList.toggle('hidden');
+          renderSettings();
+        });
+      }
+      if (settingsCloseBtn) settingsCloseBtn.addEventListener('click', () => settingsPanel.classList.add('hidden'));
+      if (settingsCloseBtn2) settingsCloseBtn2.addEventListener('click', () => settingsPanel.classList.add('hidden'));
+
+      // Zamykanie paneli na kliknięcie poza nimi
+      document.addEventListener('click', (e) => {
+        if (settingsPanel && !settingsPanel.classList.contains('hidden') &&
+            !settingsPanel.contains(e.target) && !settingsBtn.contains(e.target)) {
+          settingsPanel.classList.add('hidden');
+        }
+      });
+    }
+
+    function renderSettings() {
+      const userEl = document.getElementById('settingUser');
+      const emailEl = document.getElementById('settingEmail');
+      const statusEl = document.getElementById('settingAuthStatus');
+      const appsList = document.getElementById('settingsAppsList');
+
+      const user = window.MARCIN_AUTH ? window.MARCIN_AUTH.user : null;
+      if (userEl) userEl.textContent = user ? (user.displayName || user.email || '—') : '—';
+      if (emailEl) emailEl.textContent = user ? (user.email || '—') : '—';
+      if (statusEl) statusEl.textContent = (user && window.MARCIN_AUTH.isAuthenticated) ? 'Zalogowany' : 'Niezalogowany';
+
+      if (appsList && typeof MARCIN_REGISTRY !== 'undefined') {
+        const apps = MARCIN_REGISTRY.getVisible();
+        appsList.innerHTML = apps.map(app =>
+          '<div class="setting-row">' +
+          '<span><strong>' + escapeHtml(app.title) + '</strong> (' + (app.status || '—') + ')</span>' +
+          '<span class="setting-value">' + (app.version || '—') + '</span>' +
+          '</div>'
+        ).join('');
+      }
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Inicjalizacja po załadowaniu DOM
+    function initPortal() {
+      initPortalModules();
+      renderSettings();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initPortal);
+    } else {
+      initPortal();
     }
   </script>
 </body>

@@ -11,25 +11,32 @@ Ekosystem rozwijany jest etapami, od fundamentu po integracje. Nie wykonujemy in
 
 **Wynik:** gotowy fundament do dalszego rozwoju, brak atrap, brak integracji produkcyjnych.
 
-## Etap 2 – Portal główny i logowanie
+## Etap 2 – Portal główny i logowanie (zrealizowano)
 
 - Uruchomienie portalu głównego z pulpitem, kafelkami aplikacji, górnym paskiem, bocznym menu.
-- Centralne uwierzytelnianie (rejestracja, logowanie, sesja, token).
+- Centralne uwierzytelnianie (Firebase Auth, Google, tylko właściciel).
 - Jeden wspólny system logowania dla portalu.
 - Brak płatnych usług.
 
-## Etap 3 – Design system w produkcji
+## Etap 3 – Design system w produkcji (zrealizowano)
 
-- Kolory Market Status już pobrane z kodu i zapisane w `docs/DESIGN_SYSTEM.md` (sekcja 2): tło `#0e0d0d`, czerwieć `#e32619`, zielony `#45e18c`, czerwony `#ff5147`, bursztyn `#ffd474`, niebieski `#388eff`, tekst `#ffffff`.
+- Kolory Market Status pobrane z kodu i zapisane w `docs/DESIGN_SYSTEM.md` (sekcja 2).
 - Wdrożenie wspólnych komponentów (przyciski, karty, tabele, modale, powiadomienia, wyszukiwarka) w portalu.
 - Identyczny układ górnego paska i bocznego menu w portalu.
 - Wariant jasny zmiennych CSS dla aplikacji o jasnym motywie (np. notatnik-mamy).
 
-## Etap 4 – Okna szczegółów i nawigacja
+## Etap 4 – Centralny pulpit i nawigacja (zrealizowano)
 
-- Wdrożenie wspólnego mechanizmu okien szczegółów (otwarcie, zamknięcie, powiększanie, przesuwanie, przewijanie, kontekst pod oknem, klawiatura, małe ekrany).
-- Jednolita nawigacja między aplikacjami (kafelek, boczne menu, selektor w topbarze).
-- Globalna wyszukiwarka w portalu (szkielet, bez adapterów do aplikacji).
+- **Centralny pulpit** (`portal/src/index.html`) z pierścieniem 3D, szybkim dostępem, globalną wyszukiwarką, asystentem AI, powiadomieniami i ustawieniami.
+- **Rejestr aplikacji** (`portal/src/js/app-registry.js`) – centralne źródło metadanych z flagami integracyjnymi (`aiIntegration`, `searchAdapter`, `notificationAdapter`).
+- **Wspólny mechanizm okien szczegółów** (otwarcie, zamknięcie, powiększanie, przesuwanie, przewijanie, kontekst pod oknem, klawiatura, małe ekrany).
+- **Jednolita nawigacja** między aplikacjami (kafelek, boczne menu, selektor w topbarze).
+- **Globalna wyszukiwarka** (`portal/src/js/global-search.js`) – rozszerzalny mechanizm dostawców (`SearchProvider`), wyniki z rejestru aplikacji i zarejestrowanych adapterów.
+- **Centralny asystent AI** (`portal/src/js/ai-assistant.js`) – panel czatu, zarządzanie kontekstem, historia rozmów, abstrakcja dostawcy modelu (`AIModelProvider`), adaptery aplikacji (`AppAdapter`). Domyślnie `DemoProvider` (brak rzeczywistego dostawcy AI).
+- **Centrum powiadomień** (`portal/src/js/notifications.js`) – licznik nieprzeczytanych, źródło, data, treść, link do aplikacji, oznaczanie jako przeczytane.
+- **Ustawienia użytkownika** – panel z danymi konta, listą aplikacji ekosystemu, informacjami o design systemie.
+- **prefers-reduced-motion** – obsługa zmniejszonego ruchu dla dostępności.
+- **Responsywność** – dostosowanie paneli do urządzeń mobilnych.
 
 ## Etap 5 – Podłączenie pierwszej aplikacji
 
