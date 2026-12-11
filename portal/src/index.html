@@ -25,6 +25,8 @@
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
 
+    const SSO_BACKEND = ''; // Adres backendu SSO (opcjonalny, tylko globalne wylogowanie / revokeRefreshTokens).
+
     window.MARCIN_AUTH = {
       auth,
       provider,
@@ -33,13 +35,35 @@
       onAuthStateChanged,
       user: null,
       isAuthenticated: false,
+      idToken: null,
       listeners: [],
 
       async signIn() {
         try {
           const result = await signInWithPopup(auth, provider);
+          const OWNER_EMAIL = 'marcink0408@gmail.com';
+          if (result.user.email !== OWNER_EMAIL) {
+            await signOut(auth);
+            throw new Error('Nieuprawnione konto. Tylko właściciel może korzystać z ekosystemu.');
+          }
           this.user = result.user;
           this.isAuthenticated = true;
+          try { this.idToken = await result.user.getIdToken(); } catch (e) { this.idToken = null; }
+
+          // Zarejestruj sesję w backendzie SSO (idToken) – tylko do globalnego wylogowania.
+          if (SSO_BACKEND && this.idToken) {
+            try {
+              await fetch(SSO_BACKEND + '/api/session/login', {
+                method: 'POST',
+                credentials: 'omit',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': 'Bearer ' + this.idToken,
+                },
+                body: JSON.stringify({ idToken: this.idToken }),
+              });
+            } catch (e) { console.warn('[MARCIN_AUTH] Błąd połączenia z backendem SSO:', e.message); }
+          }
           this.notifyListeners();
           return result.user;
         } catch (err) {
@@ -49,10 +73,24 @@
       },
 
       async signOut() {
+        // Globalne wylogowanie: backend unieważnia refresh tokens we wszystkich projektach Firebase.
+        if (SSO_BACKEND && this.idToken) {
+          try {
+            await fetch(SSO_BACKEND + '/api/session/global-logout', {
+              method: 'POST',
+              credentials: 'omit',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + this.idToken,
+              },
+            });
+          } catch (e) { console.warn('[MARCIN_AUTH] Błąd globalnego wylogowania:', e.message); }
+        }
         try {
           await signOut(auth);
           this.user = null;
           this.isAuthenticated = false;
+          this.idToken = null;
           this.notifyListeners();
         } catch (err) {
           console.error('[MARCIN_AUTH] Błąd wylogowania:', err);

@@ -86,21 +86,17 @@ Cztery istniejące aplikacje pozostają niezależnymi repozytoriami. Nie przenos
 
 | Aplikacja | Repozytorium | Baza | Modyfikacje na tym etapie |
 |-----------|-------------|------|---------------------------|
-| Market Status | własne repo | Pliki JSON (`output/`) | Brak kodu; adapter do JSON |
-| notatnik-mamy (MARCIN DOM) | własne repo | Firebase Realtime Database (nie ruszamy) | Brak kodu; adapter Firebase |
-| KALKULATOR-EMERYTALNY | własne repo | Firebase Realtime Database (projekt `monopoly-go-c374f`) | Brak kodu; proxy dla klucza API |
-| MONOPOLY-GO---KARTY | własne repo | Firebase Realtime Database (projekt `monopoly-go-c374f`) | Brak kodu; adapter Firebase, indeksator kart |
+| MARCIN PLATFORM (portal) | marcin-platform | — | Pulpit, pierścień 3D, logowanie, design system |
+| Market Status | własne repo (v3) | Pliki JSON (`output/`) | Redesign UI (design system tokens), nagłówek, sidebar, kafelki instrumentów |
+| notatnik-mamy (MARCIN DOM) | własne repo | Firebase Realtime Database (projekt `marcin-dom`) | Redesign UI (Dashboard, Notatnik, Budżet, Dokumenty, Ustawienia, Logowanie) |
+| KALKULATOR-EMERYTALNY | własne repo | Firebase Realtime Database (projekt `monopoly-go-c374f`) | Redesign UI (CSS na zmiennych design systemu) |
+| MONOPOLY-GO---KARTY | własne repo | Firebase Realtime Database (projekt `monopoly-go-c374f`) | Redesign UI (CSS na zmiennych design systemu, blitze, karty, albumy) |
 
 ## 6. Decyzje architektoniczne (aplikacje)
 
-1. Żadna z obecnych aplikacji nie jest przebudowywana ani przenoszona.
-2. Każda aplikacja zachowuje własne repozytorium, technologię i bazę danych.
-3. Podłączenie do portalu odbywa się przez API/adaptery, bez ingerencji w kod źródłowy.
-4. MARCIN DOM pozostaje jednym repozytorium (brak podziału na funkcje).
-
-## 6. Decyzje architektoniczne (aplikacje)
-
-1. Żadna z obecnych aplikacji nie jest przebudowywana ani przenoszona.
-2. Każda aplikacja zachowuje własne repozytorium, technologię i bazę danych.
-3. Podłączenie do portalu odbywa się przez API/adaptery, bez ingerencji w kod źródłowy.
-4. MARCIN DOM pozostaje jednym repozytorium (brak podziału na funkcje).
+1. Żadna z obecnych aplikacji nie jest przenoszona ani łączona z innym repozytorium.
+2. Każda aplikacja zachowuje własne repozytorium, technologię, bazę danych i cykl wdrożeniowy.
+3. Logika biznesowa, strategie, obliczenia i dane aplikacji pozostały niezmienione.
+4. Redesign objął wyłącznie warstwę wizualną (CSS, komponenty, układ) zgodnie z centralnym design systemem.
+5. MARCIN DOM pozostaje jednym repozytorium (brak podziału na funkcje).
+6. Uwierzytelnianie: wszystkie aplikacje używają jednego projektu Firebase `marcin-dom` do Auth; dane pozostają w własnych bazach RTDB.

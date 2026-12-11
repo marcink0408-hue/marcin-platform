@@ -51,11 +51,13 @@ Ekosystem rozwijany jest etapami, od fundamentu po integracje. Nie wykonujemy in
 
 ## Etap 8 – SSO i rozwój dalszy (zaimplementowane w kodzie, oczekujące na wdrożenie)
 
-- Backend sesji SSO zaimplementowany (`marcin-platform/sso-backend/server.js`): weryfikacja tokena ID Firebase po stronie serwera, wymuszenie właściciela (`marcink0408@gmail.com` + email_verified), CSRF (double-submit), rate limiting, ciasteczko sesji `marcin_session` (`HttpOnly`, `Secure`, `SameSite=None`), endpointy `/api/session/health`, `/csrf-token`, `/login`, `/verify`, `/custom-token`, `/logout`, `/global-logout`, obsługa wielu projektów Firebase (niestandardowe tokeny per aplikacja).
-- Klienci SSO zaimplementowani we wszystkich aplikacjach (`notatnik-mamy`, `market-status`, `MONOPOLY-GO---KARTY`, `KALKULATOR-EMERYTALNY`) z obsługą CSRF, loginWithIdToken, customToken, global logout.
-- Kontrola właściciela po stronie klienta w każdej aplikacji — tylko `marcink0408@gmail.com` ma dostęp.
+- Backend sesji SSO zaimplementowany (`marcin-platform/sso-backend/server.js`): weryfikacja tokena ID Firebase po stronie serwera (`Authorization: Bearer <idToken>`), wymuszenie właściciela (`marcink0408@gmail.com` + email_verified), rate limiting, endpointy `/api/session/health`, `/api/session/login`, `/api/session/verify`, `/api/session/custom-token`, `/api/session/logout`, `/api/session/global-logout`, obsługa wielu projektów Firebase (revokeRefreshTokens we wszystkich projektach przy globalnym wylogowaniu). Brak ciasteczek, brak third-party cookies.
+- Klienci SSO zaimplementowani we wszystkich aplikacjach (`notatnik-mamy`, `market-status`, `MONOPOLY-GO---KARTY`, `KALKULATOR-EMERYTALNY`) z obsługą `loginWithIdToken(idToken)`, `logout(getIdToken)`, `customToken(idToken, projectId)` — komunikacja przez Bearer token.
+- Jedno logowanie Google (projekt `marcin-dom`): sesja współdzielona przez IndexedDB na tej samej domenie — dostęp do wszystkich aplikacji bez ponownego logowania, po odświeżeniu strony i przy bezpośrednim wejściu.
+- Kontrola właściciela po stronie klienta i serwera w każdej aplikacji — tylko `marcink0408@gmail.com` ma dostęp.
 - Reguły baz danych (właściciel + email_verified) zaimplementowane w kodzie, oczekujące na wdrożenie w Firebase Console.
-- **Oczekujące na wdrożenie przez właściciela:** wdrożenie backendu SSO (HTTPS), zmienne `VITE_SSO_BACKEND_URL` w aplikacjach, certyfikat usługi Firebase w backendu, CORS oraz reguły baz w Firebase Console. Do momentu wdrożenia backendu aplikacje działają z własnym logowaniem Google (Firebase Auth na jednej domenie), bez centralnego zarządzania sesją.
+- **Oczekujące na wdrożenie przez właściciela:** wdrożenie backendu SSO (HTTPS) tylko dla globalnego wylogowania, zmienne `VITE_SSO_BACKEND_URL` w aplikacjach, certyfikat usługi Firebase w backendu, CORS oraz reguły baz w Firebase Console. Do momentu wdrożenia backendu aplikacje działają z własnym logowaniem Google (Firebase Auth na jednej domenie) — logowanie raz, dostęp we wszystkich aplikacjach, brak scentralizowanego odwoływania tokenów.
+- Redesign wizualny wszystkich pięciu aplikacji zgodnie z centralnym design systemem (`marcin-platform/design-system/`): spójna typografia, odstępy, karty, panele, formularze, tabele, przyciski, modale, powiadomienia, animacje, responsywność.
 - Dodawanie kolejnych aplikacji w przyszłości zgodnie z tym samym schematem.
 - Niezależne wdrażanie każdej aplikacji.
 
