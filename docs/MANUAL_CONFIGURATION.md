@@ -122,14 +122,49 @@ Zmiana pliku `database.rules.json` w repozytorium **nie wdraża** reguł do Fire
 
 ## 6. Elementy zaimplementowane vs wymagające ręcznej konfiguracji
 
-| Element | Status |
-|---|---|
-| Kontrola właściciela (e-mail) w kodzie każdej aplikacji | Zaimplementowane |
-| Reguły baz danych (właściciel, email_verified) | Zaimplementowane w kodzie, wymagają wdrożenia w Firebase Console |
-| Backend SSO (server.js, CSRF, rate limiting, owner check) | Zaimplementowane w kodzie, wymaga wdrożenia na hoście |
-| Firebase Auth (Google, autoryzowane domeny) | Wymaga ręcznej konfiguracji w Firebase Console |
-| Ekran zgody OAuth Google Cloud | Wymaga ręcznej konfiguracji |
-| Klucze kont usługi Firebase Admin | Wymaga ręcznej konfiguracji (nie w kodzie) |
-| GitHub Secrets (`VITE_*`, `VITE_SSO_BACKEND_URL`) | Wymaga ręcznej konfiguracji |
-| GitHub Pages i adresy aplikacji | Wymaga ręcznej konfiguracji |
-| Wdrożenie reguł baz w Firebase Console | Wymaga ręcznej konfiguracji |
+| Element | Stan w kodzie | Wymaga ręcznej konfiguracji | Uwagi |
+|---|---|---|---|
+| Centralne logowanie Google | Zaimplementowane (wszystkie 5 aplikacji + portal) | Tak | Firebase Console: projekt `marcin-dom`, metoda Google, autoryzowana domena `marcink0408-hue.github.io` |
+| Wspólna sesja pięciu aplikacji | Zaimplementowane (IndexedDB/localStorage, ten sam origin i projekt `marcin-dom`) | Nie | Działa automatycznie po skonfigurowaniu Firebase Auth w każdej aplikacji |
+| Dostęp do baz `marcin-dom` | Zaimplementowane (reguły: tylko właściciel, `email_verified === true`) | Tak | Reguły z `notatnik-mamy/database.rules.json` należy wdrożyć w Firebase Console |
+| Dostęp do baz `monopoly-go-c374f` | Zaimplementowane (custom token → `signInWithCustomToken`, reguły: tylko właściciel, `email_verified === true`) | Tak | Reguły z `MONOPOLY-GO---KARTY/database.rules.json` i `KALKULATOR-EMERYTALNY/database.rules.json` należy wdrożyć w Firebase Console; wymaga wdrożonego backendu SSO dla custom tokenów |
+| Ograniczenie do właściciela | Zaimplementowane (klient: `email === 'marcink0408@gmail.com'` && `email_verified === true`; backend: weryfikacja ID tokena; reguły baz: tak) | Tak | E-mail właściciela w `VITE_OWNER_EMAIL` i `OWNER_EMAIL` (backend) |
+| Globalne wylogowanie | Zaimplementowane (`revokeRefreshTokens` we wszystkich projektach Firebase przez backend) | Tak | Wymaga wdrożonego backendu SSO z `FIREBASE_SERVICE_ACCOUNTS` dla obu projektów |
+| Ochrona bezpośrednich adresów | Zaimplementowane (interfejs ukryty, reguły baz odrzucają nieautoryzowany odczyt/zapis) | Nie | Działa dzięki regułom Firebase RTDB po stronie serwera |
+
+### Czynności ręczne do wykonania przez właściciela
+
+1. **Firebase Console — projekt `marcin-dom`:**
+   - Włącz Authentication → Google
+   - Dodaj `marcink0408-hue.github.io` i `localhost` do Autoryzowanych domen
+   - Utwórz aplikację webową, skopiuj konfigurację (apiKey, authDomain, projectId, appId)
+   - Wdróż reguły z `notatnik-mamy/database.rules.json` do Realtime Database
+
+2. **Firebase Console — projekt `monopoly-go-c374f`:**
+   - Włącz Authentication → Google
+   - Dodaj `marcink0408-hue.github.io` i `localhost` do Autoryzowanych domen
+   - Wdróż reguły z `MONOPOLY-GO---KARTY/database.rules.json` oraz `KALKULATOR-EMERYTALNY/database.rules.json` do Realtime Database
+
+3. **Google Cloud — ekran zgody OAuth:**
+   - Domeny autoryzowane: `marcink0408-hue.github.io`
+   - Użytkownicy testowi: `marcink0408@gmail.com`
+
+4. **Klucze kont usługi Firebase Admin:**
+   - Dla obu projektów (`marcin-dom`, `monopoly-go-c374f`): wygeneruj klucz prywatny JSON w Firebase Console → Ustawienia projektu → Konta usługi
+   - Wklej jako `FIREBASE_SERVICE_ACCOUNTS` w zmiennych backendu SSO
+
+5. **GitHub Secrets (każde repozytorium aplikacji):**
+   - `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`
+   - `VITE_FIREBASE_DATABASE_URL` (dla notatnik-mamy, MONOPOLY, Kalkulator)
+   - `VITE_OWNER_EMAIL=marcink0408@gmail.com`
+   - `VITE_SSO_BACKEND_URL` (adres wdrożonego backendu SSO)
+
+6. **Backend SSO (`marcin-platform/sso-backend/`):**
+   - Wdróż `server.js` na hoście HTTPS (Render/Railway/Koyeb)
+   - Ustaw zmienne: `PORT`, `BACKEND_URL`, `CORS_ORIGIN`, `FIREBASE_PORTAL_PROJECT_ID=marcin-dom`, `FIREBASE_SERVICE_ACCOUNTS`, `AUTHZ_CUSTOM_TOKEN_PROJECTS=marcin-dom,monopoly-go-c374f`, `OWNER_EMAIL=marcink0408@gmail.com`
+
+7. **GitHub Pages:**
+   - Włącz Pages dla każdego repozytorium aplikacji oraz dla `marcin-platform`
+   - Adresy aplikacji wpisz w `MARCIN_REGISTRY` w `marcin-platform/index.html`
+
+Nie wymagano od właściciela żadnych działań, które można bezpiecznie wykonać w kodzie (wszystkie poprawki kodu zostały zastosowane). System nie jest produkcyjny do momentu wykonania powyższej konfiguracji ręcznej i wdrożenia backendu SSO.

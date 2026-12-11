@@ -8,6 +8,7 @@
 - Brak sekretów w kodzie frontendowym (prawdziwe klucze Firebase zastąpione placeholderami).
 - Uprawnienia weryfikowane po stronie bazy, nie wyłącznie w JavaScript frontendu.
 - Stały identyfikator właściciela (adres e-mail w tokenach Firebase Auth) w regułach baz.
+- Każda aplikacja sprawdza po stronie klienta: `email === 'marcink0408@gmail.com'` oraz `email_verified === true` przed udostępnieniem interfejsu i danych.
 
 ## Reguły baz (wdrożone w plikach `database.rules.json`)
 
@@ -60,23 +61,26 @@ Dane rynkowe (pliki JSON w `output/` / `data/`) są publiczne i mogą być pobie
 ## Sekrety
 Prawdziwe klucze Firebase (`apiKey`, `authDomain`, `databaseURL`, `projectId`, `appId`) zostały usunięte z publicznych plików `index.html` (MONOPOLY, KALKULATOR) i zastąpione pustymi placeholderami. Konfiguracja musi zostać uzupełniona ręcznie (patrz `docs/MANUAL_CONFIGURATION.md`).
 
-## Architektura SSO
+## Architektura SSO (stan w kodzie)
 
-1. Centralne logowanie Google w portalu MARCIN PLATFORM (Firebase Auth).
-2. Portal ustanawia sesję przez niezależny backend SSO (`marcin-platform/sso-backend`): weryfikuje token ID Firebase, wystawia ciasteczko sesji `marcin_session` (`HttpOnly`, `Secure`, `SameSite=None`).
-3. Aplikacje przy wejściu weryfikują sesję przez `GET /api/session/verify` (z ciasteczkiem, `credentials: include`). Jeśli sesja aktywna, pomijają ekran logowania i logują się w lokalnym Firebase Auth przez niestandardowy token (`POST /api/session/custom-token` → `signInWithCustomToken`), dzięki czemu reguły baz (`auth != null`) działają bez ponownego wyświetlania okna Google.
-4. Globalne wylogowanie: wylogowanie z portalu wywołuje `POST /api/session/global-logout`, czyści ciasteczka sesji we wszystkich originach i odwołuje odświeżanie Firebase (`admin.auth().revokeRefreshTokens`).
-5. Tokeny nie są przekazywane w URL, nie są zapisywane w `localStorage`, nie są udostępniane przez niezabezpieczone `postMessage`.
+1. Centralne logowanie Google we wszystkich aplikacjach przez Firebase Auth w projekcie `marcin-dom`. Wszystkie aplikacje są na tym samym originie (`marcink0408-hue.github.io`, różne ścieżki), więc sesja Firebase Auth (IndexedDB/localStorage) jest współdzielona między aplikacjami bez ciasteczek third-party.
+2. Każda aplikacja przy wejściu przywraca sesję przez `onAuthStateChanged` (wspólny IndexedDB tego samego originu i projektu `marcin-dom`). Brak ponownego wyświetlania okna Google.
+3. Każda aplikacja sprawdza po stronie klienta: `email === 'marcink0408@gmail.com'` oraz `email_verified === true`. Niezalogowany lub nieuprawniony użytkownik widzi tylko ekran logowania.
+4. Backend SSO (`marcin-platform/sso-backend`) służy do globalnego wylogowania: po zalogowaniu aplikacja wysyła Firebase ID token do `POST /api/session/login` (ustawia ciasteczko sesji `marcin_session`); wylogowanie wywołuje `POST /api/session/global-logout`, które odwołuje odświeżanie tokenów (`revokeRefreshTokens`) we WSZYSTKIE skonfigurowane projekty Firebase (`marcin-dom` oraz `monopoly-go-c374f`).
+5. Dostęp do baz w projekcie `monopoly-go-c374f` (Monopoly GO, Kalkulator Emerytalny): po zalogowaniu w `marcin-dom` aplikacja wymienia ID token na Firebase Custom Token dla `monopoly-go-c374f` (`POST /api/session/custom-token`) i wywołuje `signInWithCustomToken` w osobnej instancji Auth tego projektu, dzięki czemu reguły RTDB (`auth != null`) działają.
+6. Tokeny nie są przekazywane w URL, nie są zapisywane w `localStorage`, nie są udostępniane przez niezabezpieczone `postMessage`. Komunikacja z backendem przez nagłówek `Authorization: Bearer <idToken>`.
 
 ## Ograniczenia i czynności ręczne
-Pełne SSO między różnymi originami wymaga:
-- wspólnej domeny (lub wspólnej domeny ciasteczka) dla portalu i aplikacji,
-- wdrożenia backendu SSO (darmowy tiers, np. Render/Railway),
-- skonfigurowania CORS (`CORS_ORIGIN`), domeny ciasteczka (`COOKIE_DOMAIN`),
-- dodania autoryzowanych domen w Firebase Console,
-- certyfikatu usługi Firebase (service account) jako zmiennej `FIREBASE_SERVICE_ACCOUNT` w backendu.
+Wszystkie aplikacje działają na tej samej domenie (`marcink0408-hue.github.io`, różne ścieżki), więc sesja Firebase Auth (IndexedDB) jest współdzielona bez ciasteczek third-party. Backend SSO (custom tokeny, globalne wylogowanie) wymaga wdrożenia na hoście HTTPS i ustawienia `VITE_SSO_BACKEND_URL` w każdej aplikacji. Do momentu wdrożenia backendu aplikacje działają z własnym logowaniem Google (Firebase Auth), bez centralnego zarządzania sesją i bez globalnego wylogowania.
 
-Bez tych kroków aplikacje wymagają osobnego logowania. Szczegóły w `docs/MANUAL_CONFIGURATION.md`.
+Pełne SSO z globalnym wylogowaniem wymaga:
+- wdrożenia backendu SSO na hoście HTTPS (np. Render/Railway),
+- ustawienia `VITE_SSO_BACKEND_URL` w każdym repozytorium aplikacji (GitHub Secrets / .env),
+- skonfigurowania CORS (`CORS_ORIGIN`) i opcjonalnie domeny ciasteczka (`COOKIE_DOMAIN`),
+- dodania `marcink0408-hue.github.io` do autoryzowanych domen w Firebase Console (oba projekty),
+- certyfikatów kont usługi Firebase Admin (service account) dla projektów `marcin-dom` i `monopoly-go-c374f` jako zmienna `FIREBASE_SERVICE_ACCOUNTS` w backendu.
+
+Bez tych kroków aplikacje wymagają osobnego logowania Google w każdej aplikacji.
 
 ## Wdrożenie reguł
 Zawartość plików `database.rules.json` z każdego repozytorium należy wgrać do Firebase Console → Realtime Database → Rules (lub `firebase deploy`). Więcej w `docs/MANUAL_CONFIGURATION.md`.

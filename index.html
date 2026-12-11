@@ -150,9 +150,9 @@
         provider.setCustomParameters({ prompt: 'select_account' });
         const result = await signInWithPopup(auth, provider);
         const OWNER_EMAIL = 'marcink0408@gmail.com';
-        if (result.user.email !== OWNER_EMAIL) {
+        if (result.user.email !== OWNER_EMAIL || result.user.email_verified !== true) {
           await signOut(auth);
-          throw new Error('Nieuprawnione konto. Tylko właściciel może korzystać z ekosystemu.');
+          throw new Error('Nieuprawnione konto. Tylko właściciel z zweryfikowanym e-mailem może korzystać z ekosystemu.');
         }
         this.user = result.user;
         this.isAuthenticated = true;
@@ -216,7 +216,7 @@
     if (auth) {
       const OWNER_EMAIL = 'marcink0408@gmail.com';
       onAuthStateChanged(auth, (user) => {
-        if (user && user.email !== OWNER_EMAIL) {
+        if (user && (user.email !== OWNER_EMAIL || user.email_verified !== true)) {
           signOut(auth).catch(() => {});
           window.MARCIN_AUTH.user = null;
           window.MARCIN_AUTH.isAuthenticated = false;
@@ -226,7 +226,7 @@
           return;
         }
         window.MARCIN_AUTH.user = user;
-        window.MARCIN_AUTH.isAuthenticated = !!user;
+        window.MARCIN_AUTH.isAuthenticated = !!user && user.email_verified === true;
         if (user) {
           user.getIdToken().then(t => { window.MARCIN_AUTH.idToken = t; }).catch(() => { window.MARCIN_AUTH.idToken = null; });
         } else { window.MARCIN_AUTH.idToken = null; }
@@ -253,7 +253,7 @@
 
       const OWNER_EMAIL = 'marcink0408@gmail.com';
       const authed = window.MARCIN_AUTH.isAuthenticated || !!window.MARCIN_AUTH.ssoUser;
-      const isOwner = user && user.email === OWNER_EMAIL;
+      const isOwner = user && user.email === OWNER_EMAIL && user.email_verified === true;
       if (authed && user && isOwner) {
         if (loginScreen) loginScreen.style.display = 'none';
         if (appShell) appShell.style.display = 'flex';

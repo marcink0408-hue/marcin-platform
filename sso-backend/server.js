@@ -265,7 +265,10 @@ app.post('/api/session/logout', csrfProtection, (req, res) => {
   return res.json({ ok: true });
 });
 
-// Globalne wylogowanie: unieważnia sesję SSO i odwołuje odświeżanie Firebase w projekcie portalu.
+// Globalne wylogowanie: unieważnia sesję SSO i odwołuje odświeżanie Firebase we WSZYSTKIE
+// skonfigurowane projekty (portal `marcin-dom` oraz cele aplikacji, np. `monopoly-go-c374f`).
+// revokeRefreshTokens nie unieważnia natychmiast wcześniej wydanych ID tokenów — ich kurze
+// życie i weryfikacja sesji przez backend (/api/session/verify) stanowią dodatkowe zabezpieczenie.
 app.post('/api/session/global-logout', csrfProtection, async (req, res) => {
   try {
     const sid = req.cookies[SESSION_COOKIE];
@@ -276,12 +279,15 @@ app.post('/api/session/global-logout', csrfProtection, async (req, res) => {
       sessions.delete(sid);
     }
     res.clearCookie(SESSION_COOKIE, { path: '/', domain: COOKIE_DOMAIN, secure: true, sameSite: 'none' });
-    const portalAdmin = getPortalAdminApp();
-    if (uid && portalAdmin) {
-      try {
-        await portalAdmin.auth().revokeRefreshTokens(uid);
-      } catch (e) {
-        console.warn('revokeRefreshTokens:', e.message);
+    if (uid) {
+      // Odwołaj odświeżanie tokenów w każdym skonfigurowanym projekcie Admin.
+      for (const [projectId, adminApp] of adminApps.entries()) {
+        try {
+          await adminApp.auth().revokeRefreshTokens(uid);
+          console.log('[SSO Backend] Odwołano odświeżanie tokenów w projekcie:', projectId, 'dla uid:', uid);
+        } catch (e) {
+          console.warn('[SSO Backend] revokeRefreshTokens w projekcie', projectId, ':', e.message);
+        }
       }
     }
     return res.json({ ok: true, uid });
