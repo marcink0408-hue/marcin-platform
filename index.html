@@ -1,122 +1,20 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#0e0d0d" />
   <title>MARCIN PLATFORM – Pulpit</title>
-  <meta name="description" content="Centralny punkt dostępu do ekosystemu MARCIN PLATFORM. Wspólne logowanie (SSO), nawigacja między aplikacjami, ustawienia i powiadomienia." />
+  <meta name="description" content="Centralny punkt dostpu do ekosystemu MARCIN PLATFORM. Wspólne logowanie (SSO), nawigacja midzy aplikacjami, ustawienia i powiadomienia." />
 
   <link rel="stylesheet" href="design-system/css/variables.css" />
   <link rel="stylesheet" href="design-system/css/layout.css" />
   <link rel="stylesheet" href="design-system/css/components.css" />
   <link rel="stylesheet" href="design-system/css/ring3d.css" />
 
-  <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
-
-    const firebaseConfig = {
-      apiKey: '',
-      authDomain: '',
-      projectId: '',
-      appId: '',
-    };
-
-    function isConfigured(value) {
-      return !!value && !String(value).startsWith('__') && !String(value).includes('PLACEHOLDER');
-    }
-
-    const hasFirebaseConfig = !!(firebaseConfig.apiKey && firebaseConfig.authDomain && firebaseConfig.projectId && firebaseConfig.appId)
-      && (isConfigured(firebaseConfig.apiKey) && isConfigured(firebaseConfig.authDomain) && isConfigured(firebaseConfig.projectId) && isConfigured(firebaseConfig.appId));
-
-    let auth = null;
-    if (hasFirebaseConfig) {
-      const fApp = initializeApp(firebaseConfig);
-      auth = getAuth(fApp);
-    }
-
-    window.MARCIN_AUTH = {
-      auth,
-      hasFirebaseConfig,
-      user: null,
-      isAuthenticated: false,
-      idToken: null,
-      listeners: [],
-
-      async signIn() {
-        if (!auth) throw new Error('Firebase Auth nie jest skonfigurowany.');
-        const provider = new GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: 'select_account' });
-        const result = await signInWithPopup(auth, provider);
-        this.user = result.user;
-        this.isAuthenticated = true;
-        try { this.idToken = await result.user.getIdToken(); } catch (e) { this.idToken = null; }
-        this.notifyListeners();
-        return result.user;
-      },
-
-      async signOut() {
-        if (!auth) throw new Error('Firebase Auth nie jest skonfigurowany.');
-        await signOut(auth);
-        this.user = null;
-        this.isAuthenticated = false;
-        this.idToken = null;
-        this.notifyListeners();
-      },
-
-      onAuthStateChanged(callback) {
-        this.listeners.push(callback);
-        return () => { this.listeners = this.listeners.filter(l => l !== callback); };
-      },
-
-      notifyListeners() {
-        this.listeners.forEach(cb => cb(this.user));
-      },
-    };
-
-    if (auth) {
-      onAuthStateChanged(auth, (user) => {
-        window.MARCIN_AUTH.user = user;
-        window.MARCIN_AUTH.isAuthenticated = !!user;
-        if (user) {
-          user.getIdToken().then(t => { window.MARCIN_AUTH.idToken = t; }).catch(() => { window.MARCIN_AUTH.idToken = null; });
-        } else {
-          window.MARCIN_AUTH.idToken = null;
-        }
-        window.MARCIN_AUTH.notifyListeners();
-        updateAuthUI();
-      });
-    }
-    function updateAuthUI() {
-      const loginScreen = document.getElementById('loginScreen');
-      const appShell = document.getElementById('appShell');
-      const userDisplay = document.getElementById('authUserDisplay');
-      const configError = document.getElementById('platformConfigError');
-
-      if (!window.MARCIN_AUTH.hasFirebaseConfig) {
-        if (configError) configError.style.display = 'block';
-        if (loginScreen) loginScreen.style.display = 'none';
-        if (appShell) appShell.style.display = 'none';
-        return;
-      }
-
-      if (window.MARCIN_AUTH.isAuthenticated && window.MARCIN_AUTH.user) {
-        if (loginScreen) loginScreen.style.display = 'none';
-        if (appShell) appShell.style.display = 'flex';
-        if (userDisplay) {
-          userDisplay.textContent = window.MARCIN_AUTH.user.displayName || window.MARCIN_AUTH.user.email || 'Użytkownik';
-          userDisplay.style.display = 'inline';
-        }
-      } else {
-        if (loginScreen) loginScreen.style.display = 'flex';
-        if (appShell) appShell.style.display = 'none';
-        if (userDisplay) userDisplay.style.display = 'none';
-      }
-    }
-  </script>
   <style>
     :root { --portal-max-width: 1200px; }
+    body { font-family: "Inter", var(--ms-font-family); }
     .desktop { display: flex; flex: 1; overflow: hidden; position: relative; }
     .ring-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--ms-spacing-xl); overflow-y: auto; }
     .desktop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--ms-spacing-md); width: 100%; max-width: var(--portal-max-width); margin: 0 auto; }
@@ -135,68 +33,69 @@
     .window-btn { width: 2rem; height: 2rem; border-radius: var(--ms-border-radius); border: 1px solid var(--ms-border-color); background: var(--ms-bg-card); color: var(--ms-text-secondary); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: var(--ms-font-size-sm); line-height: 1; }
     .window-btn.close:hover { background: var(--ms-error-bg); color: var(--ms-error); }
     .window-body { flex: 1; overflow: auto; padding: var(--ms-spacing-lg); background: var(--ms-bg-body); color: var(--ms-text-secondary); }
+    .notify-area { position: fixed; top: var(--ms-spacing-md); right: var(--ms-spacing-md); z-index: var(--ms-z-tooltip); display: flex; flex-direction: column; gap: var(--ms-spacing-sm); pointer-events: none; }
+    .notify { pointer-events: auto; padding: var(--ms-spacing-md) var(--ms-spacing-lg); border-radius: var(--ms-border-radius); box-shadow: var(--ms-shadow-lg); color: var(--ms-text-inverse); font-size: var(--ms-font-size-sm); font-weight: var(--ms-font-weight-medium); display: flex; align-items: center; gap: var(--ms-spacing-sm); min-width: 18rem; animation: slideInRight var(--ms-transition-base); }
+    .notify.info { background: var(--ms-info); } .notify.success { background: var(--ms-success); } .notify.error { background: var(--ms-error); color: #fff; }
+    .sso-msg { font-size: var(--ms-font-size-xs); color: var(--ms-text-muted); margin-top: var(--ms-spacing-xs); }
   </style>
-</style>
 </head>
 <body class="ms-theme-light">
-  <div id="loginScreen" style="display:none; position:fixed; inset:0; background:var(--ms-bg-body); z-index:9999; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:var(--ms-spacing-xl);">
-    <div class="card" style="max-width:380px; padding:var(--ms-spacing-xl); text-align:center;">
+  <div id="loginScreen" style="display:flex; position:fixed; inset:0; background:var(--ms-bg-body); z-index:9999; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:var(--ms-spacing-xl);">
+    <div class="card" style="max-width:400px; padding:var(--ms-spacing-xl); text-align:center; width:100%;">
       <div style="font-size:3.5rem; margin-bottom:var(--ms-spacing-md);">🏛</div>
       <h1 class="card-title">MARCIN PLATFORM</h1>
-      <p class="text-muted" style="margin-bottom:var(--ms-spacing-lg);">Zaloguj się przez Google, aby uzyskać dostęp do pulpit i wszystkich aplikacji ekosystemu.</p>
-      <div id="platformConfigError" style="color:var(--ms-error); margin-bottom:var(--ms-spacing-md); font-size:var(--ms-font-size-sm); display:none;">
-        Brak konfiguracji Firebase Auth. Skonfiguruj zmienne wg docs/MANUAL_CONFIGURATION.md.
-      </div>
+      <p class="text-muted" style="margin-bottom:var(--ms-spacing-lg);">Zaloguj si przez Google, aby uzyska dostp do pulpitu i wszystkich aplikacji ekosystemu.</p>
+      <div id="platformConfigError" style="color:var(--ms-error); margin-bottom:var(--ms-spacing-md); font-size:var(--ms-font-size-sm); display:none;">Brak konfiguracji Firebase Auth. Skonfiguruj zmienne wg docs/MANUAL_CONFIGURATION.md.</div>
       <button type="button" id="platformLoginBtn" class="btn btn-primary btn-block" style="width:100%;">Zaloguj przez Google</button>
-      <p style="margin-top:var(--ms-spacing-sm); font-size:var(--ms-font-size-xs); color:var(--ms-text-muted);">Jedno logowanie dla całego ekosystemu MARCIN PLATFORM.</p>
+      <p style="margin-top:var(--ms-spacing-sm); font-size:var(--ms-font-size-xs); color:var(--ms-text-muted);">Jedno logowanie dla caego ekosystemu MARCIN PLATFORM.</p>
+      <p class="sso-msg" id="ssoStatus">—</p>
     </div>
   </div>
 
   <div id="appShell" class="app-shell" style="display:none;">
     <header class="app-topbar">
       <div class="topbar-brand">
-        <div class="brand-mark">M</div>
+        <div class="brand-mark">MP</div>
         <div>MARCIN PLATFORM</div>
       </div>
       <div class="topbar-search">
         <div class="search">
-          <input type="text" class="search-input" placeholder="Wyszukaj aplikacje i dane…" aria-label="Wyszukiwarka portalu" />
           <span class="search-icon" aria-hidden="true">🔍</span>
+          <input type="text" class="search-input" placeholder="Wyszukaj aplikacje i dane…" aria-label="Wyszukiwarka portalu" />
+          <button type="button" class="search-clear" id="platformSearchClear" title="Wyczy">×</button>
         </div>
       </div>
       <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="platformNotificationsBtn" aria-label="Powiadomienia">🔔</button>
         <span id="authUserDisplay" style="font-size:var(--ms-font-size-sm); color:var(--ms-text-secondary); display:none; margin-right:var(--ms-spacing-sm);"></span>
-        <button type="button" id="platformLogoutBtn" class="btn btn-danger btn-sm">Wyloguj (wszędzie)</button>
+        <button type="button" id="platformLogoutBtn" class="btn btn-danger btn-sm">Wyloguj (wszdzie)</button>
       </div>
     </header>
 
     <div class="app-body">
       <aside class="app-sidebar" id="appSidebar">
-        <div class="sidebar-header">MARCIN</div>
+        <div class="sidebar-header flex items-center gap-sm px-sm py-sm border-b border-border">
+          <div class="brand-mark" style="background:var(--ms-color-primary);color:#1a1a2e;">MP</div>
+          <span class="font-semibold text-sm">MARCIN PLATFORM</span>
+        </div>
         <nav class="sidebar-nav" id="sidebarNav"></nav>
         <div class="sidebar-divider"></div>
-        <div class="sidebar-item" id="sidebarSettings" title="Ustawienia">
-          <span class="icon" aria-hidden="true">⚙</span>
-          <span class="label">Ustawienia</span>
-        </div>
+        <div class="sidebar-item" id="sidebarSettings" title="Ustawienia"><span class="icon" aria-hidden="true">⚙</span><span class="label">Ustawienia</span></div>
         <div class="sidebar-divider"></div>
-        <div class="sidebar-item" id="sidebarApps" title="Aplikacje">
-          <span class="icon" aria-hidden="true">📱</span>
-          <span class="label">Aplikacje</span>
-        </div>
+        <div class="sidebar-item" id="sidebarApps" title="Aplikacje"><span class="icon" aria-hidden="true">📱</span><span class="label">Aplikacje</span></div>
       </aside>
 
       <div class="app-main">
         <div class="desktop">
           <div class="ring-area" id="ringArea">
-            <div class="section-label">Przejdź do aplikacji</div>
+            <div class="section-label">Przejd do aplikacji</div>
             <div class="ring-container" id="ringContainer">
               <div class="ring-core" id="ringCore" title="MARCIN PLATFORM">MARCIN</div>
               <div class="ring" id="ring"></div>
-              <button type="button" class="ring-open-btn" id="ringOpenBtn">Otwórz aplikację</button>
+              <button type="button" class="ring-open-btn" id="ringOpenBtn">Otwórz aplikacj</button>
             </div>
             <div class="ring-fallback" id="ringFallback" style="display:none;">
-              <div class="section-label" style="margin-bottom:var(--ms-spacing-md);">Aplikacje (dostępny widok kafelków)</div>
+              <div class="section-label" style="margin-bottom:var(--ms-spacing-md);">Aplikacje (widok kafelków)</div>
               <div class="desktop-grid" id="fallbackGrid"></div>
             </div>
           </div>
@@ -206,15 +105,156 @@
     </div>
 
     <div class="windows-container" id="windowsContainer"></div>
-    <div class="notifications" id="notifications"></div>
+    <div class="notify-area" id="notifyArea"></div>
   </div>
 
+
   <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+
+    const firebaseConfig = {
+      apiKey: '',
+      authDomain: '',
+      projectId: '',
+      appId: '',
+    };
+
+    function isConfigured(value) {
+      return !!value && !String(value).startsWith('__') && !String(value).includes('PLACEHOLDER');
+    }
+    const hasFirebaseConfig = !!(firebaseConfig.apiKey && firebaseConfig.authDomain && firebaseConfig.projectId && firebaseConfig.appId)
+      && (isConfigured(firebaseConfig.apiKey) && isConfigured(firebaseConfig.authDomain) && isConfigured(firebaseConfig.projectId) && isConfigured(firebaseConfig.appId));
+
+    let auth = null;
+    if (hasFirebaseConfig) {
+      const fApp = initializeApp(firebaseConfig);
+      auth = getAuth(fApp);
+    }
+
+    const SSO_BACKEND = '';
+    const SESSION_COOKIE = 'marcin_session';
+
+    window.MARCIN_AUTH = {
+      auth,
+      hasFirebaseConfig,
+      user: null,
+      isAuthenticated: false,
+      idToken: null,
+      ssoUser: null,
+      listeners: [],
+
+      async signIn() {
+        if (!auth) throw new Error('Firebase Auth nie jest skonfigurowany.');
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        const result = await signInWithPopup(auth, provider);
+        this.user = result.user;
+        this.isAuthenticated = true;
+        try { this.idToken = await result.user.getIdToken(); } catch (e) { this.idToken = null; }
+
+        if (SSO_BACKEND && this.idToken) {
+          try {
+            const r = await fetch(SSO_BACKEND + '/api/session/login', {
+              method: 'POST',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ idToken: this.idToken }),
+            });
+            if (r.ok) { const d = await r.json(); this.ssoUser = d.user; }
+            else { console.warn('[Portal] Backend login nieudany:', await r.text()); }
+          } catch (e) { console.warn('[Portal] Błąd połączenia z backendem SSO:', e.message); }
+        }
+        this.notifyListeners();
+        updateAuthUI();
+        return result.user;
+      },
+
+      async signOut() {
+        if (auth) {
+          await signOut(auth);
+          this.user = null;
+          this.isAuthenticated = false;
+          this.idToken = null;
+        }
+        if (SSO_BACKEND) {
+          try { await fetch(SSO_BACKEND + '/api/session/global-logout', { method: 'POST', credentials: 'include' }); } catch (e) { console.warn(e.message); }
+        }
+        this.ssoUser = null;
+        this.notifyListeners();
+        updateAuthUI();
+      },
+
+      onAuthStateChanged(callback) {
+        this.listeners.push(callback);
+        return () => { this.listeners = this.listeners.filter(l => l !== callback); };
+      },
+      notifyListeners() { this.listeners.forEach(cb => cb(this.user)); },
+
+      async verifySsoSession() {
+        if (!SSO_BACKEND) return false;
+        try {
+          const r = await fetch(SSO_BACKEND + '/api/session/verify', { method: 'GET', credentials: 'include' });
+          if (r.ok) {
+            const d = await r.json();
+            this.ssoUser = d.user;
+            this.notifyListeners();
+            updateAuthUI();
+            return true;
+          }
+        } catch (e) { console.warn('[Portal] verify sesji:', e.message); }
+        return false;
+      },
+    };
+
+
+    if (auth) {
+      onAuthStateChanged(auth, (user) => {
+        window.MARCIN_AUTH.user = user;
+        window.MARCIN_AUTH.isAuthenticated = !!user;
+        if (user) {
+          user.getIdToken().then(t => { window.MARCIN_AUTH.idToken = t; }).catch(() => { window.MARCIN_AUTH.idToken = null; });
+        } else { window.MARCIN_AUTH.idToken = null; }
+        window.MARCIN_AUTH.notifyListeners();
+        updateAuthUI();
+      });
+    }
+
+    function updateAuthUI() {
+      const loginScreen = document.getElementById('loginScreen');
+      const appShell = document.getElementById('appShell');
+      const userDisplay = document.getElementById('authUserDisplay');
+      const configError = document.getElementById('platformConfigError');
+      const ssoStatus = document.getElementById('ssoStatus');
+      const user = window.MARCIN_AUTH.user || window.MARCIN_AUTH.ssoUser;
+
+      if (!window.MARCIN_AUTH.hasFirebaseConfig) {
+        if (configError) configError.style.display = 'block';
+        if (loginScreen) loginScreen.style.display = 'none';
+        if (appShell) appShell.style.display = 'none';
+        if (ssoStatus) ssoStatus.textContent = 'Brak konfiguracji Firebase.';
+        return;
+      }
+
+      const authed = window.MARCIN_AUTH.isAuthenticated || !!window.MARCIN_AUTH.ssoUser;
+      if (authed && user) {
+        if (loginScreen) loginScreen.style.display = 'none';
+        if (appShell) appShell.style.display = 'flex';
+        if (userDisplay) { userDisplay.textContent = user.displayName || user.email || 'Użytkownik'; userDisplay.style.display = 'inline'; }
+        if (ssoStatus) ssoStatus.textContent = window.MARCIN_AUTH.ssoUser ? 'Sesja SSO aktywna (backend)' : 'Zalogowano (portal)';
+      } else {
+        if (loginScreen) loginScreen.style.display = 'flex';
+        if (appShell) appShell.style.display = 'none';
+        if (userDisplay) userDisplay.style.display = 'none';
+        if (ssoStatus) ssoStatus.textContent = 'Niezalogowany';
+      }
+    }
+
     const MARCIN_REGISTRY = [
-      { id: 'marcin-dom', name: 'MARCIN DOM', icon: '📒', color: '#7B1FA2', url: 'https://notatnik-mamy.web.app', desc: 'Notatnik, budżet, paragony, dokumenty, OCR, multimedia.' },
-      { id: 'market-status', name: 'Market Status', icon: '📈', color: '#e32619', url: 'https://marcin-market-status.web.app', desc: 'Instrumenty, sygnały, wykresy i workspace rynkowe.' },
-      { id: 'monopoly', name: 'Monopoly GO – Karty', icon: '🎲', color: '#f0c419', url: 'https://marcin-monopoly.web.app', desc: 'Kolekcja kart, wyszukiwanie, filtrowanie, OCR i blitze.' },
-      { id: 'kalkulator', name: 'Kalkulator Emerytalny', icon: '💰', color: '#3b82f6', url: 'https://marcin-kalkulator.web.app', desc: 'Warianty emerytalne, symulacje, wyniki i wykresy.' },
+      { id: 'marcin-dom', name: 'MARCIN DOM', icon: '🏠', color: '#388eff', url: 'https://marcink0408-hue.github.io/notatnik-mamy/', desc: 'Notatnik, budżet, paragony, dokumenty, OCR, multimedia.' },
+      { id: 'market-status', name: 'Market Status', icon: '📈', color: '#e32619', url: 'https://marcink0408-hue.github.io/market-status/', desc: 'Instrumenty, sygnały, wykresy i workspace rynkowe.' },
+      { id: 'monopoly', name: 'Monopoly GO – Karty', icon: '🎲', color: '#f0c419', url: 'https://marcink0408-hue.github.io/MONOPOLY-GO---KARTY/', desc: 'Kolekcja kart, wyszukiwanie, filtrowanie, OCR i blitze.' },
+      { id: 'kalkulator', name: 'Kalkulator Emerytalny', icon: '💰', color: '#3b82f6', url: 'https://marcink0408-hue.github.io/KALKULATOR-EMERYTALNY/', desc: 'Warianty emerytalne, symulacje, wyniki i wykresy.' },
     ];
 
     const ring = document.getElementById('ring');
@@ -231,7 +271,7 @@
         const angle = (i / n) * 360;
         const seg = document.createElement('div');
         seg.className = 'ring-segment' + (activeSegment === app.id ? ' active' : '');
-        seg.style.transform = `rotateY(${angle}deg) translateZ(12rem)`;
+        seg.style.transform = 'rotateY(' + angle + 'deg) translateZ(12rem)';
         seg.setAttribute('role', 'button');
         seg.setAttribute('aria-label', 'Otwórz ' + app.name);
         seg.tabIndex = 0;
@@ -296,10 +336,8 @@
       });
     }
 
-    let selectedAppId = null;
     function openApp(app) {
       activeSegment = app.id;
-      selectedAppId = app.id;
       renderRing();
       ringContainer.classList.add('split');
       notify('Otwieram ' + app.name, 'info');
@@ -326,27 +364,21 @@
       });
     }
 
-    const notifications = document.getElementById('notifications');
+    const notifyArea = document.getElementById('notifyArea');
     function notify(msg, type = 'info') {
       const el = document.createElement('div');
-      el.className = 'notification notification-' + type;
+      el.className = 'notify notify-' + type;
       el.textContent = msg;
       el.setAttribute('role', 'alert');
-      el.style.left = '0';
-      el.style.transform = 'translateX(120%)';
-      notifications.appendChild(el);
-      requestAnimationFrame(() => { el.style.transform = 'translateX(0)'; });
-      setTimeout(() => {
-        el.style.transform = 'translateX(120%)';
-        setTimeout(() => el.remove(), 300);
-      }, 3000);
+      notifyArea.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 300); }, 3000);
     }
 
     const settingsContent = '<div class="settings-panel">' +
       '<div class="settings-section"><h3>Konto i sesja</h3>' +
       '<div class="setting-row"><span class="setting-label">Użytkownik</span><span id="settingUser" class="setting-value">—</span></div>' +
       '<div class="setting-row"><span class="setting-label">E-mail</span><span id="settingEmail" class="setting-value">—</span></div>' +
-      '<div class="setting-row"><span class="setting-label">Sesja SSO</span><span id="settingSession" class="setting-value">aktywna (portal)</span></div>' +
+      '<div class="setting-row"><span class="setting-label">Sesja SSO</span><span id="settingSession" class="setting-value">—</span></div>' +
       '<div class="hint">Pełne SSO między originami wymaga wdrożenia backendu sesji (patrz docs/MANUAL_CONFIGURATION.md i docs/AUTH_AND_SECURITY.md).</div>' +
       '</div>' +
       '<div class="settings-section"><h3>Aplikacje ekosystemu</h3>' +
@@ -374,9 +406,10 @@
       container.appendChild(win);
       win.querySelector('.window-btn.close').addEventListener('click', () => win.remove());
       document.getElementById('closeSettings').addEventListener('click', () => win.remove());
-      const u = window.MARCIN_AUTH.user;
+      const u = window.MARCIN_AUTH.user || window.MARCIN_AUTH.ssoUser;
       document.getElementById('settingUser').textContent = u ? (u.displayName || u.email) : '—';
       document.getElementById('settingEmail').textContent = u ? (u.email || '—') : '—';
+      document.getElementById('settingSession').textContent = window.MARCIN_AUTH.ssoUser ? 'aktywna (backend)' : 'lokalna (portal)';
     }
 
     document.getElementById('sidebarSettings').addEventListener('click', openSettings);
@@ -391,14 +424,22 @@
       } catch (err) { alert('Błąd wylogowania: ' + err.message); }
     });
 
+    document.getElementById('platformSearchClear').addEventListener('click', () => {
+      const inp = document.querySelector('.search-input');
+      if (inp) { inp.value = ''; inp.focus(); }
+    });
+
     renderSidebar();
     initRing();
 
-    window.MARCIN_AUTH.onAuthStateChanged((user) => {
-      if (!user) {
-        document.getElementById('appShell').style.display = 'none';
-        document.getElementById('loginScreen').style.display = 'flex';
-      }
+    window.addEventListener('DOMContentLoaded', async () => {
+      await window.MARCIN_AUTH.verifySsoSession();
+      window.MARCIN_AUTH.onAuthStateChanged((user) => {
+        if (!user && !window.MARCIN_AUTH.ssoUser) {
+          document.getElementById('appShell').style.display = 'none';
+          document.getElementById('loginScreen').style.display = 'flex';
+        }
+      });
     });
   </script>
 </body>
