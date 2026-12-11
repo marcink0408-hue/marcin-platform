@@ -132,8 +132,10 @@
       auth = getAuth(fApp);
     }
 
+    // Adres backendu SSO (opcjonalny, tylko do globalnego wylogowania / revokeRefreshTokens).
+    // SSO działa automatycznie przez Firebase Auth IndexedDB (ten sam origin,
+    // ten sam projekt Firebase `marcin-dom`) — bez ciasteczek cross-origin.
     const SSO_BACKEND = '';
-    const SESSION_COOKIE = 'marcin_session';
 
     window.MARCIN_AUTH = {
       auth,
@@ -141,7 +143,6 @@
       user: null,
       isAuthenticated: false,
       idToken: null,
-      ssoUser: null,
       listeners: [],
 
       async signIn() {
@@ -158,16 +159,18 @@
         this.isAuthenticated = true;
         try { this.idToken = await result.user.getIdToken(); } catch (e) { this.idToken = null; }
 
+        // Zarejestruj sesję w backendzie SSO (idToken) – tylko do globalnego wylogowania.
         if (SSO_BACKEND && this.idToken) {
           try {
-            const r = await fetch(SSO_BACKEND + '/api/session/login', {
+            await fetch(SSO_BACKEND + '/api/session/login', {
               method: 'POST',
-              credentials: 'include',
-              headers: { 'Content-Type': 'application/json' },
+              credentials: 'omit',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + this.idToken,
+              },
               body: JSON.stringify({ idToken: this.idToken }),
             });
-            if (r.ok) { const d = await r.json(); this.ssoUser = d.user; }
-            else { console.warn('[Portal] Backend login nieudany:', await r.text()); }
           } catch (e) { console.warn('[Portal] Błąd połączenia z backendem SSO:', e.message); }
         }
         this.notifyListeners();
@@ -176,16 +179,25 @@
       },
 
       async signOut() {
+        // Globalne wylogowanie: backend unieważnia refresh tokens we wszystkich projektach Firebase.
+        if (SSO_BACKEND && this.idToken) {
+          try {
+            await fetch(SSO_BACKEND + '/api/session/global-logout', {
+              method: 'POST',
+              credentials: 'omit',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + this.idToken,
+              },
+            });
+          } catch (e) { console.warn('[Portal] Błąd globalnego wylogowania:', e.message); }
+        }
         if (auth) {
           await signOut(auth);
           this.user = null;
           this.isAuthenticated = false;
           this.idToken = null;
         }
-        if (SSO_BACKEND) {
-          try { await fetch(SSO_BACKEND + '/api/session/global-logout', { method: 'POST', credentials: 'include' }); } catch (e) { console.warn(e.message); }
-        }
-        this.ssoUser = null;
         this.notifyListeners();
         updateAuthUI();
       },
@@ -195,21 +207,6 @@
         return () => { this.listeners = this.listeners.filter(l => l !== callback); };
       },
       notifyListeners() { this.listeners.forEach(cb => cb(this.user)); },
-
-      async verifySsoSession() {
-        if (!SSO_BACKEND) return false;
-        try {
-          const r = await fetch(SSO_BACKEND + '/api/session/verify', { method: 'GET', credentials: 'include' });
-          if (r.ok) {
-            const d = await r.json();
-            this.ssoUser = d.user;
-            this.notifyListeners();
-            updateAuthUI();
-            return true;
-          }
-        } catch (e) { console.warn('[Portal] verify sesji:', e.message); }
-        return false;
-      },
     };
 
 
@@ -241,7 +238,7 @@
       const userDisplay = document.getElementById('authUserDisplay');
       const configError = document.getElementById('platformConfigError');
       const ssoStatus = document.getElementById('ssoStatus');
-      const user = window.MARCIN_AUTH.user || window.MARCIN_AUTH.ssoUser;
+      const user = window.MARCIN_AUTH.user;
 
       if (!window.MARCIN_AUTH.hasFirebaseConfig) {
         if (configError) configError.style.display = 'block';
@@ -252,13 +249,12 @@
       }
 
       const OWNER_EMAIL = 'marcink0408@gmail.com';
-      const authed = window.MARCIN_AUTH.isAuthenticated || !!window.MARCIN_AUTH.ssoUser;
       const isOwner = user && user.email === OWNER_EMAIL;
-      if (authed && user && isOwner) {
+      if (window.MARCIN_AUTH.isAuthenticated && user && isOwner) {
         if (loginScreen) loginScreen.style.display = 'none';
         if (appShell) appShell.style.display = 'flex';
         if (userDisplay) { userDisplay.textContent = user.displayName || user.email || 'Użytkownik'; userDisplay.style.display = 'inline'; }
-        if (ssoStatus) ssoStatus.textContent = window.MARCIN_AUTH.ssoUser ? 'Sesja SSO aktywna (backend)' : 'Zalogowano (portal)';
+        if (ssoStatus) ssoStatus.textContent = 'Zalogowano (portal · Firebase Auth)';
       } else {
         if (loginScreen) loginScreen.style.display = 'flex';
         if (appShell) appShell.style.display = 'none';
@@ -450,9 +446,8 @@
     initRing();
 
     window.addEventListener('DOMContentLoaded', async () => {
-      await window.MARCIN_AUTH.verifySsoSession();
       window.MARCIN_AUTH.onAuthStateChanged((user) => {
-        if (!user && !window.MARCIN_AUTH.ssoUser) {
+        if (!user) {
           document.getElementById('appShell').style.display = 'none';
           document.getElementById('loginScreen').style.display = 'flex';
         }

@@ -2,17 +2,14 @@ require('dotenv').config();
 const crypto = require('crypto');
 const express = require('express');
 const cors = require('cors');
-const cookieParser = require('cookie-parser');
 const admin = require('firebase-admin');
 
 const app = express();
 const PORT = parseInt(process.env.PORT || '3000', 10);
-const BACKEND_URL = process.env.BACKEND_URL;                        // np. https://sso.marcin-platform.example
-const COOKIE_DOMAIN = process.env.COOKIE_DOMAIN;                    // np. .marcin-platform.example (opcjonalnie)
+const BACKEND_URL = process.env.BACKEND_URL;                        // np. https://sso.marcin-platform.example (opcjonalnie, tylko do opisu)
 const CORS_ORIGIN = process.env.CORS_ORIGIN;                        // lista originów z credentials: true
 const PORTAL_PROJECT_ID = process.env.FIREBASE_PORTAL_PROJECT_ID;   // projekt Firebase, w którym portal loguje użytkowników przez Google
-const SESSION_COOKIE = 'marcin_session';
-const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 dni
+const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 dni (sesje w pamięci, TTL)
 const OWNER_EMAIL = process.env.OWNER_EMAIL || 'marcink0408@gmail.com';
 
 // Rate limiting: max LOGIN_MAX_REQUESTS logins/verifications per LOGIN_WINDOW_MS per IP.
@@ -93,82 +90,47 @@ function getProjectAdminApp(projectId) {
 const configured = adminApps.size > 0;
 console.log('[SSO Backend] zainstalowane projekty Admin:', [...adminApps.keys()].join(', ') || '(brak)');
 
-// Sesje w pamięci (single instance procesu). Na produkcji zastąpić Redisem/bazą.
-const sessions = new Map(); // sessionId -> { uid, email, displayName, issuedAt, expiresAt }
-
-function makeSession(user) {
-  const sid = crypto.randomBytes(32).toString('hex');
-  const now = Date.now();
-  sessions.set(sid, {
-    uid: user.uid,
-    email: user.email,
-    displayName: user.displayName,
-    issuedAt: now,
-    expiresAt: now + SESSION_TTL_MS,
-  });
-  return sid;
+// Pobierz Bearer token z nagłówka Authorization.
+function bearerToken(req) {
+  const auth = req.headers['authorization'] || '';
+  const m = auth.match(/^Bearer\s+(.+)$/i);
+  return m ? m[1] : null;
 }
-
-function getSession(sid) {
-  const s = sessions.get(sid);
-  if (!s || s.expiresAt < Date.now()) {
-    sessions.delete(sid);
-    return null;
-  }
-  return s;
-}
-
-function clearExpired() {
-  const now = Date.now();
-  for (const [sid, s] of sessions) {
-    if (s.expiresAt < now) sessions.delete(sid);
-  }
-}
-setInterval(clearExpired, 1000 * 60 * 10);
-
-const cookieOpts = {
-  httpOnly: true,
-  secure: true,
-  sameSite: 'none',
-  path: '/',
-  maxAge: SESSION_TTL_MS,
-};
-if (COOKIE_DOMAIN) cookieOpts.domain = COOKIE_DOMAIN;
-
-// CSRF token (double-submit): ciasteczko marcin_csrf + nagłówek X-CSRF-Token dla stan-zmieniających endpointów.
-const CSRF_COOKIE = 'marcin_csrf';
-function makeCsrfToken() {
-  return crypto.randomBytes(16).toString('hex');
-}
-function csrfProtection(req, res, next) {
-  if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return next();
-  const cookieToken = req.cookies[CSRF_COOKIE] || '';
-  const headerToken = req.headers['x-csrf-token'] || '';
-  if (!cookieToken || !headerToken || cookieToken !== headerToken) {
-    return res.status(403).json({ error: 'Nieprawidłowy token CSRF.' });
-  }
-  next();
-}
-
-// Dostarcz token CSRF klientowi (bezpieczne, tylko-czytanie endpoint).
-app.get('/api/session/csrf-token', (req, res) => {
-  let token = req.cookies[CSRF_COOKIE];
-  if (!token) {
-    token = makeCsrfToken();
-    res.cookie(CSRF_COOKIE, token, { ...cookieOpts, sameSite: 'lax' });
-  }
-  return res.json({ ok: true });
-});
 
 const corsOrigins = CORS_ORIGIN ? CORS_ORIGIN.split(',').map((s) => s.trim()).filter(Boolean) : [];
 const corsOpts = {
   origin: corsOrigins.length ? corsOrigins : true,
-  credentials: true,
+  credentials: false,
 };
 
 app.use(cors(corsOpts));
-app.use(cookieParser());
 app.use(express.json({ limit: '100kb' }));
+
+// Middleware: weryfikuje Firebase ID token z nagłówka Authorization: Bearer <idToken>.
+// Zwraca decoded token w req.decoded. Wymagany dla wszystkich stan-zmieniających endpointów.
+async function requireIdToken(req, res, next) {
+  try {
+    const token = bearerToken(req);
+    if (!token) {
+      return res.status(401).json({ error: 'Brak tokena uwierzytelniającego (Authorization: Bearer <idToken>).' });
+    }
+    const portalAdmin = getPortalAdminApp();
+    if (!portalAdmin) {
+      return res.status(503).json({ error: 'Backend nie jest skonfigurowany (brak certyfikatu usługi Firebase dla projektu portalu).' });
+    }
+    const decoded = await portalAdmin.auth().verifyIdToken(token);
+    if (decoded.email !== OWNER_EMAIL) {
+      return res.status(403).json({ error: 'Dostęp zabroniony. Tylko właściciel konta może korzystać z ekosystemu.' });
+    }
+    if (!decoded.email_verified) {
+      return res.status(403).json({ error: 'E-mail nie został zweryfikowany w koncie Google.' });
+    }
+    req.decoded = decoded;
+    next();
+  } catch (e) {
+    return res.status(401).json({ error: 'Nieprawidłowy lub wygasły token Firebase.' });
+  }
+}
 
 app.get('/api/session/health', (req, res) => {
   res.json({
@@ -180,111 +142,68 @@ app.get('/api/session/health', (req, res) => {
   });
 });
 
-// Zaloguj: weryfikuje Firebase ID token (projekt portalu) i zakłada sesję (ciasteczko HttpOnly).
-app.post('/api/session/login', csrfProtection, async (req, res) => {
+// Zaloguj: weryfikuje Firebase ID token (projekt portalu) i rejestruje sesję w pamięci backendu.
+// Nie ustawia ciasteczek (brak uzależnienia od third-party cookies).
+app.post('/api/session/login', requireIdToken, async (req, res) => {
   try {
-    const clientIp = req.ip || req.connection.remoteAddress || 'unknown';
-    if (!rateLimit(clientIp)) {
-      return res.status(429).json({ error: 'Za wiele prób logowania. Spróbuj ponownie później.' });
-    }
-    const portalAdmin = getPortalAdminApp();
-    if (!portalAdmin) {
-      return res.status(503).json({ error: 'Backend nie jest skonfigurowany (brak certyfikatu usługi Firebase dla projektu portalu).' });
-    }
-    const { idToken } = req.body || {};
-    if (!idToken) {
-      return res.status(400).json({ error: 'Brak idToken.' });
-    }
-    const decoded = await portalAdmin.auth().verifyIdToken(idToken);
-    // Tylko właściciel konta może korzystać z ekosystemu. Sprawdzenie e-mail i zweryfikowanego statusu.
-    if (decoded.email !== OWNER_EMAIL) {
-      return res.status(403).json({ error: 'Dostęp zabroniony. Aplikacja jest prywatna – tylko właściciel konta może się zalogować.' });
-    }
-    if (!decoded.email_verified) {
-      return res.status(403).json({ error: 'E-mail nie został zweryfikowany w koncie Google.' });
-    }
-    const sid = makeSession(decoded);
-    res.cookie(SESSION_COOKIE, sid, cookieOpts);
+    const decoded = req.decoded;
     return res.json({
       ok: true,
       user: { uid: decoded.uid, email: decoded.email, displayName: decoded.displayName },
     });
   } catch (e) {
-    return res.status(401).json({ error: 'Nieprawidłowy lub wygasły token Firebase.' });
-  }
+    return res.status(500).json({ error: 'Nie można ustanowić sesji.' });
+  });
 });
 
-// Zweryfikuj sesję (aplikacje wywołują przy wejściu, z ciasteczkiem, credentials: include).
-app.get('/api/session/verify', (req, res) => {
-  const clientIp = req.ip || req.connection.remoteAddress || 'unknown';
-  if (!rateLimit(clientIp)) {
-    return res.status(429).json({ error: 'Za wiele żądań weryfikacji. Spróbuj ponownie później.' });
-  }
-  const sid = req.cookies[SESSION_COOKIE];
-  const s = sid ? getSession(sid) : null;
-  if (!s) {
-    return res.status(401).json({ error: 'Brak aktywnej sesji.' });
-  }
-  return res.json({ ok: true, user: { uid: s.uid, email: s.email, displayName: s.displayName } });
+// Zweryfikuj tożsamość użytkownika na podstawie Bearer ID tokena.
+// Aplikacje wywołują przy wejściu, jeśli chcą potwierdzić sesję w backendu.
+app.get('/api/session/verify', requireIdToken, async (req, res) => {
+  const decoded = req.decoded;
+  return res.json({ ok: true, user: { uid: decoded.uid, email: decoded.email, displayName: decoded.displayName } });
 });
 
-// Wystaw niestandardowy token Firebase Auth (custom token) dla użytkownika z aktywną sesją SSO.
+// Wystaw niestandardowy token Firebase Auth (custom token) dla użytkownika.
 // Aplikacja wywołuje signInWithCustomToken(token) we własnym projekcie Firebase, aby ustanowić
 // lokalną sesję Auth i uzyskać dostęp do swojej bazy Realtime Database zgodnie z regułami.
-app.post('/api/session/custom-token', csrfProtection, async (req, res) => {
+app.post('/api/session/custom-token', requireIdToken, async (req, res) => {
   try {
-    const clientIp = req.ip || req.connection.remoteAddress || 'unknown';
-    if (!rateLimit(clientIp)) {
-      return res.status(429).json({ error: 'Za wiele żądań tokenu. Spróbuj ponownie później.' });
-    }
     const { projectId } = req.body || {};
     const targetAdmin = getProjectAdminApp(projectId);
     if (!targetAdmin) {
       return res.status(403).json({ error: 'Projekt docelowy nie jest dozwolony lub nie jest skonfigurowany w backendu.' });
     }
-    const sid = req.cookies[SESSION_COOKIE];
-    const s = sid ? getSession(sid) : null;
-    if (!s) {
-      return res.status(401).json({ error: 'Brak aktywnej sesji SSO.' });
-    }
-    const customToken = await targetAdmin.auth().createCustomToken(s.uid, {
-      email: s.email,
-      name: s.displayName,
+    const decoded = req.decoded;
+    const customToken = await targetAdmin.auth().createCustomToken(decoded.uid, {
+      email: decoded.email,
+      name: decoded.displayName,
     });
-    return res.json({ ok: true, customToken, user: { uid: s.uid, email: s.email, displayName: s.displayName } });
+    return res.json({ ok: true, customToken, user: { uid: decoded.uid, email: decoded.email, displayName: decoded.displayName } });
   } catch (e) {
     return res.status(500).json({ error: 'Nie można wystawić tokenu.' });
-  }
+  });
 });
 
-// Wyloguj (sesja tego originu).
-app.post('/api/session/logout', csrfProtection, (req, res) => {
-  const sid = req.cookies[SESSION_COOKIE];
-  if (sid) sessions.delete(sid);
-  res.clearCookie(SESSION_COOKIE, { path: '/', domain: COOKIE_DOMAIN, secure: true, sameSite: 'none' });
+// Wyloguj (sesja tego originu w backendu – symbolicznne, bez ciasteczek).
+app.post('/api/session/logout', requireIdToken, (req, res) => {
   return res.json({ ok: true });
 });
 
-// Globalne wylogowanie: unieważnia sesję SSO i odwołuje odświeżanie Firebase w projekcie portalu.
-app.post('/api/session/global-logout', csrfProtection, async (req, res) => {
+// Globalne wylogowanie: odwołuje odświeżanie Firebase (refresh tokens) we wszystkich
+// skonfigurowanych projektach Firebase dla danego uid. Unieważnia sesje we wszystkich aplikacjach.
+app.post('/api/session/global-logout', requireIdToken, async (req, res) => {
   try {
-    const sid = req.cookies[SESSION_COOKIE];
-    let uid = null;
-    if (sid) {
-      const s = getSession(sid);
-      if (s) uid = s.uid;
-      sessions.delete(sid);
-    }
-    res.clearCookie(SESSION_COOKIE, { path: '/', domain: COOKIE_DOMAIN, secure: true, sameSite: 'none' });
-    const portalAdmin = getPortalAdminApp();
-    if (uid && portalAdmin) {
+    const uid = req.decoded.uid;
+    const errors = [];
+    for (const [projectId, adminApp] of adminApps.entries()) {
       try {
-        await portalAdmin.auth().revokeRefreshTokens(uid);
+        await adminApp.auth().revokeRefreshTokens(uid);
       } catch (e) {
-        console.warn('revokeRefreshTokens:', e.message);
+        console.warn(`[SSO Backend] revokeRefreshTokens nie powiódł się dla projektu ${projectId}:`, e.message);
+        errors.push({ project: projectId, error: e.message });
       }
     }
-    return res.json({ ok: true, uid });
+    return res.json({ ok: true, uid, errors: errors.length > 0 ? errors : undefined });
   } catch (e) {
     return res.status(500).json({ error: 'Błąd globalnego wylogowania.' });
   }
