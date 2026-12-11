@@ -51,7 +51,9 @@ Ekosystem rozwijany jest etapami, od fundamentu po integracje. Nie wykonujemy in
 
 ## Etap 8 – SSO i rozwój dalszy
 
-- Docelowe SSO (Single Sign-On) po uzyskaniu zgody.
+- Backend sesji SSO zaimplementowany (`marcin-platform/sso-backend/server.js`): weryfikacja tokena ID Firebase, ciasteczko sesji `marcin_session` (`HttpOnly`, `Secure`, `SameSite=None`), endpointy `/api/session/login`, `/verify`, `/custom-token`, `/logout`, `/global-logout`, obsługa wielu projektów Firebase (niestandardowe tokeny per aplikacja).
+- Klienci SSO zaimplementowani we wszystkich aplikacjach (`notatnik-mamy`, `market-status`, `MONOPOLY-GO---KARTY`, `KALKULATOR-EMERYTALNY`).
+- **Oczekujące na wdrożenie przez właściciela:** wdrożenie backendu SSO (HTTPS), zmienne `VITE_SSO_BACKEND_URL` w aplikacjach, certyfikat usługi Firebase w backendu, wspólna domena/ciasteczko `COOKIE_DOMAIN` oraz CORS. Do momentu wdrożenia aplikacje wymagają osobnego logowania Google (zgodnie z kodem).
 - Dodawanie kolejnych aplikacji w przyszłości zgodnie z tym samym schematem.
 - Niezależne wdrażanie każdej aplikacji.
 
