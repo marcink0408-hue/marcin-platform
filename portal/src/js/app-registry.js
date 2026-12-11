@@ -135,18 +135,18 @@ MARCIN_REGISTRY.register('market-status', {
 
 MARCIN_REGISTRY.register('marcin-dom', {
   title: 'MARCIN DOM',
-  desc: 'Notatki, harmonogramy i zarządzanie domem',
+  desc: 'Notatki, paragony, dokumenty, budżet, media, przychody – zarządzanie domem',
   url: 'https://marcink0408-hue.github.io/notatnik-mamy/',
   icon: '🏠',
   color: '#388eff',
   group: 'dom',
   category: 'Produktywność',
-  version: '1.0',
+  version: '2.0.0',
   visible: true,
   status: 'aktywna',
-  aiIntegration: false,
-  searchAdapter: false,
-  notificationAdapter: false,
+  aiIntegration: true,
+  searchAdapter: true,
+  notificationAdapter: true,
 });
 
 MARCIN_REGISTRY.register('monopoly-go-karty', {

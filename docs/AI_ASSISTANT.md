@@ -56,7 +56,14 @@ Klasa `AppAdapter` definiuje interfejs:
 
 Adaptery rejestruje się przez `MARCIN_AI_ASSISTANT.registerAdapter(adapter)`.
 
-Obecnie żadna aplikacja nie ma zaimplementowanego adaptera – flaga `aiIntegration: false` w rejestrze aplikacji.
+MARCIN DOM (`notatnik-mamy`) jest pierwszą aplikacją z zaimplementowanym i aktywnym adapterem asystenta AI (`aiIntegration: true` w rejestrze).
+
+Adapter udostępnia asystentowi:
+- liczbę rekordów w każdej kolekcji (notatki, paragony, dokumenty, media, przychody, wydatki),
+- ostatnią aktywność z linkami do modułów,
+- dane filtrowane po zapytaniu użytkownika (zasada minimalnego zakresu).
+
+Komunikacja odbywa się przez `postMessage` z ukrytego iframa w portalu do aplikacji MARCIN DOM, z weryfikacją `origin` i `source`. Żadne tokeny ani klucze API nie są przekazywane.
 
 ## 3. Model dostępu do danych (kluczowe)
 

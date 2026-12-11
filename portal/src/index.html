@@ -577,6 +577,7 @@
   <script src="js/ai-assistant.js"></script>
   <script src="js/global-search.js"></script>
   <script src="js/notifications.js"></script>
+  <script src="js/marcin-dom-integration.js"></script>
   <script>
     const sidebarToggle = document.getElementById('sidebarToggle');
     const appSidebar = document.getElementById('appSidebar');
@@ -836,6 +837,21 @@
       // Centrum powiadomień
       if (typeof MARCIN_NOTIFICATIONS !== 'undefined') {
         MARCIN_NOTIFICATIONS.init();
+      }
+
+      // ── Rejestracja adaptera MARCIN DOM ──
+      if (typeof window.MARCIN_DOM_INTEGRATION !== 'undefined') {
+        var domAdapter = window.MARCIN_DOM_INTEGRATION;
+        if (typeof MARCIN_AI_ASSISTANT !== 'undefined' && MARCIN_AI_ASSISTANT.registerAdapter) {
+          MARCIN_AI_ASSISTANT.registerAdapter(domAdapter);
+        }
+        if (typeof MARCIN_GLOBAL_SEARCH !== 'undefined' && MARCIN_GLOBAL_SEARCH.registerProvider) {
+          MARCIN_GLOBAL_SEARCH.registerProvider(domAdapter);
+        }
+        if (typeof MARCIN_NOTIFICATIONS !== 'undefined' && MARCIN_NOTIFICATIONS.registerAdapter) {
+          MARCIN_NOTIFICATIONS.registerAdapter(domAdapter);
+        }
+        console.log('[Portal] Zarejestrowano adapter MARCIN DOM (AI, wyszukiwarka, powiadomienia)');
       }
 
       // Przycisk asystenta AI (topbar)
