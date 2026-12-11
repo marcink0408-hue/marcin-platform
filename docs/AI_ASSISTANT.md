@@ -58,12 +58,25 @@ Adaptery rejestruje się przez `MARCIN_AI_ASSISTANT.registerAdapter(adapter)`.
 
 MARCIN DOM (`notatnik-mamy`) jest pierwszą aplikacją z zaimplementowanym i aktywnym adapterem asystenta AI (`aiIntegration: true` w rejestrze).
 
-Adapter udostępnia asystentowi:
+Market Status (`market-status`) jest drugą aplikacją z zaimplementowanym i aktywnym adapterem asystenta AI (`aiIntegration: true` w rejestrze).
+
+Adapter MARCIN DOM udostępnia asystentowi:
 - liczbę rekordów w każdej kolekcji (notatki, paragony, dokumenty, media, przychody, wydatki),
 - ostatnią aktywność z linkami do modułów,
 - dane filtrowane po zapytaniu użytkownika (zasada minimalnego zakresu).
 
-Komunikacja odbywa się przez `postMessage` z ukrytego iframa w portalu do aplikacji MARCIN DOM, z weryfikacją `origin` i `source`. Żadne tokeny ani klucze API nie są przekazywane.
+Adapter Market Status udostępnia asystentowi:
+- aktualnie dostępne sygnały (kierunek, wejście, SL, TP, status, evidence status),
+- instrumenty obserwowane przez aplikację,
+- statusy sygnałów (PENDING, OPEN, TP, SL, TIME_EXIT, EXPIRED),
+- poziomy wejścia, SL i TP,
+- aktualny stan realizacji sygnałów,
+- historię zamkniętych sygnałów z wynikami w R,
+- dostępne strategie i setupy,
+- aktualność danych (data ostatniej świecy),
+- ograniczenia i ostrzeżenia dotyczące danych.
+
+Komunikacja obu aplikacji odbywa się przez `postMessage` z ukrytego iframa w portalu do aplikacji, z weryfikacją `origin` i `source`. Żadne tokeny ani klucze API nie są przekazywane.
 
 ## 3. Model dostępu do danych (kluczowe)
 

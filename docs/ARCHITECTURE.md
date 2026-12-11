@@ -61,6 +61,10 @@ Asystent AI (`portal/src/js/ai-assistant.js`) implementuje architekturę moduło
 
 Domyślnie używany jest `DemoProvider` – szkielet architektoniczny bez rzeczywistego dostawcy modelu. Aby podłączyć prawdziwy model AI, należy zaimplementować klasę dziedziczącą po `AIModelProvider` i zarejestrować ją przez `MARCIN_AI_ASSISTANT.setProvider()`.
 
+Aktywne adaptery aplikacji:
+- **MARCIN DOM** (`marcin-dom`) – `aiIntegration: true`, `searchAdapter: true`, `notificationAdapter: true`
+- **Market Status** (`market-status`) – `aiIntegration: true`, `searchAdapter: true`, `notificationAdapter: true`
+
 Brak kluczy API w kodzie frontendowym. Brak płatnych usług. Brak fikcyjnych endpointów.
 
 ## Globalna wyszukiwarka

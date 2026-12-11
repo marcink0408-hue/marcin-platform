@@ -128,9 +128,9 @@ MARCIN_REGISTRY.register('market-status', {
   version: '3.0',
   visible: true,
   status: 'aktywna',
-  aiIntegration: false,
-  searchAdapter: false,
-  notificationAdapter: false,
+  aiIntegration: true,
+  searchAdapter: true,
+  notificationAdapter: true,
 });
 
 MARCIN_REGISTRY.register('marcin-dom', {

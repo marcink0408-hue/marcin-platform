@@ -578,6 +578,7 @@
   <script src="js/global-search.js"></script>
   <script src="js/notifications.js"></script>
   <script src="js/marcin-dom-integration.js"></script>
+  <script src="js/market-status-integration.js"></script>
   <script>
     const sidebarToggle = document.getElementById('sidebarToggle');
     const appSidebar = document.getElementById('appSidebar');
@@ -852,6 +853,21 @@
           MARCIN_NOTIFICATIONS.registerAdapter(domAdapter);
         }
         console.log('[Portal] Zarejestrowano adapter MARCIN DOM (AI, wyszukiwarka, powiadomienia)');
+      }
+
+      // ── Rejestracja adaptera Market Status ──
+      if (typeof window.MARKET_STATUS_INTEGRATION !== 'undefined') {
+        var msAdapter = window.MARKET_STATUS_INTEGRATION;
+        if (typeof MARCIN_AI_ASSISTANT !== 'undefined' && MARCIN_AI_ASSISTANT.registerAdapter) {
+          MARCIN_AI_ASSISTANT.registerAdapter(msAdapter);
+        }
+        if (typeof MARCIN_GLOBAL_SEARCH !== 'undefined' && MARCIN_GLOBAL_SEARCH.registerProvider) {
+          MARCIN_GLOBAL_SEARCH.registerProvider(msAdapter);
+        }
+        if (typeof MARCIN_NOTIFICATIONS !== 'undefined' && MARCIN_NOTIFICATIONS.registerAdapter) {
+          MARCIN_NOTIFICATIONS.registerAdapter(msAdapter);
+        }
+        console.log('[Portal] Zarejestrowano adapter Market Status (AI, wyszukiwarka, powiadomienia)');
       }
 
       // Przycisk asystenta AI (topbar)

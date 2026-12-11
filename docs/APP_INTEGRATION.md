@@ -63,6 +63,19 @@ React/Vite, Firebase RTDB (`marcin-dom`, `notatnik_mamy`). Moduły: notatnik, bu
 
 Python (silnik sygnałów/backtestów) + React/Vite frontend (`frontend-react`). Dane rynkowe publiczne (JSON); prywatne ustawienia w `localStorage`. Firebase Auth wyłącznie jako brama logowania. SSO: `src/services/sso.js`, `src/context/AuthContext.jsx`.
 
+#### Integracja z MARCIN PLATFORM
+
+Market Status jest zintegrowany z portalem przez adapter postMessage (`frontend-react/src/integration/portalBridge.js` oraz `portal/src/js/market-status-integration.js`).
+
+**Aktywne możliwości integracyjne:**
+- `aiIntegration: true` – adapter udostępnia kontekst dla centralnego asystenta AI (sygnały, instrumenty, wyniki, statystyki)
+- `searchAdapter: true` – adapter udostępnia wyniki dla globalnej wyszukiwarki (instrumenty, sygnały, strategie)
+- `notificationAdapter: true` – adapter udostępnia powiadomienia (nowe sygnały, zmiany statusów, TP/SL, nieaktualne dane, błędy pipeline)
+
+Komunikacja odbywa się przez ukryty iframe w portalu i `postMessage` z weryfikacją `origin` i `source`. Żadne tokeny uwierzytelniające nie są przekazywane.
+
+Adres aplikacji: `https://marcink0408-hue.github.io/market-status/`
+
 ### MONOPOLY GO – Karty
 
 Pojedynczy `index.html`, Firebase (`monopoly-go-c374f`, `marvel_album`), OCR (Tesseract.js). Kolekcje, karty, wyszukiwanie, filtrowanie, blitze, skanowanie. SSO: klient `window.MONOPOLY_SSO` w `index.html`.
