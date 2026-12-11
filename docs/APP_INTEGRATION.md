@@ -97,6 +97,19 @@ Adres aplikacji: `https://marcink0408-hue.github.io/MONOPOLY-GO---KARTY/`
 
 Pojedynczy `index.html`, Firebase (`monopoly-go-c374f`, `kalkulator_emerytalny_warianty`), Chart.js. Formularze, warianty, symulacje, wyniki, wykresy, zestawienia, ustawienia. SSO: klient `window.KALKULATOR_SSO` w `index.html`.
 
+#### Integracja z MARCIN PLATFORM
+
+Kalkulator Emerytalny jest zintegrowany z portalem przez adapter postMessage (`src/integration/portal-bridge/` w aplikacji oraz `portal/src/js/kalkulator-emerytalny-integration.js` w portalu).
+
+**Aktywne możliwości integracyjne:**
+- `aiIntegration: true` – adapter udostępnia kontekst dla centralnego asystenta AI (zapisane warianty, scenariusze, parametry obliczeń, projekcje, wyniki symulacji, porównania wariantów)
+- `searchAdapter: true` – adapter udostępnia wyniki dla globalnej wyszukiwarki (zapisane warianty, scenariusze)
+- `notificationAdapter: true` – adapter udostępnia powiadomienia (zakończone obliczenia wariantów, zmiany zapisanych scenariuszy)
+
+Komunikacja odbywa się przez ukryty iframe w portalu i `postMessage` z weryfikacją `origin` i `source`. Żadne tokeny uwierzytelniające nie są przekazywane.
+
+Adres aplikacji: `https://marcink0408-hue.github.io/KALKULATOR-EMERYTALNY/`
+
 ## Adaptery i globalna wyszukiwarka (planowane)
 
 Portal może odczytywać publiczne dane aplikacji (np. `output/*.json` Market Status, dane Firebase przez adapter) w ramach uprawnień zalogowanego użytkownika. Adaptery nie modyfikują danych aplikacji. Pełna integracja asystenta AI wymaga dalszej konfiguracji (patrz `docs/AI_ASSISTANT.md`).

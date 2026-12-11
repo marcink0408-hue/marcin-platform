@@ -176,7 +176,7 @@ MARCIN_REGISTRY.register('kalkulator-emerytalny', {
   version: '1.0',
   visible: true,
   status: 'aktywna',
-  aiIntegration: false,
-  searchAdapter: false,
-  notificationAdapter: false,
+  aiIntegration: true,
+  searchAdapter: true,
+  notificationAdapter: true,
 });

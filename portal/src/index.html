@@ -580,6 +580,7 @@
   <script src="js/marcin-dom-integration.js"></script>
   <script src="js/market-status-integration.js"></script>
   <script src="js/monopoly-go-karty-integration.js"></script>
+  <script src="js/kalkulator-emerytalny-integration.js"></script>
   <script>
     const sidebarToggle = document.getElementById('sidebarToggle');
     const appSidebar = document.getElementById('appSidebar');
@@ -884,6 +885,21 @@
           MARCIN_NOTIFICATIONS.registerAdapter(mgkAdapter);
         }
         console.log('[Portal] Zarejestrowano adapter Monopoly GO – Karty (AI, wyszukiwarka, powiadomienia)');
+      }
+
+      // ── Rejestracja adaptera Kalkulator Emerytalny ──
+      if (typeof window.KALKULATOR_EMERYTALNY_INTEGRATION !== 'undefined') {
+        var keAdapter = window.KALKULATOR_EMERYTALNY_INTEGRATION;
+        if (typeof MARCIN_AI_ASSISTANT !== 'undefined' && MARCIN_AI_ASSISTANT.registerAdapter) {
+          MARCIN_AI_ASSISTANT.registerAdapter(keAdapter);
+        }
+        if (typeof MARCIN_GLOBAL_SEARCH !== 'undefined' && MARCIN_GLOBAL_SEARCH.registerProvider) {
+          MARCIN_GLOBAL_SEARCH.registerProvider(keAdapter);
+        }
+        if (typeof MARCIN_NOTIFICATIONS !== 'undefined' && MARCIN_NOTIFICATIONS.registerAdapter) {
+          MARCIN_NOTIFICATIONS.registerAdapter(keAdapter);
+        }
+        console.log('[Portal] Zarejestrowano adapter Kalkulator Emerytalny (AI, wyszukiwarka, powiadomienia)');
       }
 
       // Przycisk asystenta AI (topbar)
