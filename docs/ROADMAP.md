@@ -49,11 +49,13 @@ Ekosystem rozwijany jest etapami, od fundamentu po integracje. Nie wykonujemy in
 - Tylko po uzyskaniu zgody użytkownika na ewentualne koszty usług AI.
 - Brak automatycznego dostępu do wszystkich baz; dostęp kontrolowany przez uprawnienia.
 
-## Etap 8 – SSO i rozwój dalszy
+## Etap 8 – SSO i rozwój dalszy (zaimplementowane w kodzie, oczekujące na wdrożenie)
 
-- Backend sesji SSO zaimplementowany (`marcin-platform/sso-backend/server.js`): weryfikacja tokena ID Firebase, ciasteczko sesji `marcin_session` (`HttpOnly`, `Secure`, `SameSite=None`), endpointy `/api/session/login`, `/verify`, `/custom-token`, `/logout`, `/global-logout`, obsługa wielu projektów Firebase (niestandardowe tokeny per aplikacja).
-- Klienci SSO zaimplementowani we wszystkich aplikacjach (`notatnik-mamy`, `market-status`, `MONOPOLY-GO---KARTY`, `KALKULATOR-EMERYTALNY`).
-- **Oczekujące na wdrożenie przez właściciela:** wdrożenie backendu SSO (HTTPS), zmienne `VITE_SSO_BACKEND_URL` w aplikacjach, certyfikat usługi Firebase w backendu, wspólna domena/ciasteczko `COOKIE_DOMAIN` oraz CORS. Do momentu wdrożenia aplikacje wymagają osobnego logowania Google (zgodnie z kodem).
+- Backend sesji SSO zaimplementowany (`marcin-platform/sso-backend/server.js`): weryfikacja tokena ID Firebase po stronie serwera, wymuszenie właściciela (`marcink0408@gmail.com` + email_verified), CSRF (double-submit), rate limiting, ciasteczko sesji `marcin_session` (`HttpOnly`, `Secure`, `SameSite=None`), endpointy `/api/session/health`, `/csrf-token`, `/login`, `/verify`, `/custom-token`, `/logout`, `/global-logout`, obsługa wielu projektów Firebase (niestandardowe tokeny per aplikacja).
+- Klienci SSO zaimplementowani we wszystkich aplikacjach (`notatnik-mamy`, `market-status`, `MONOPOLY-GO---KARTY`, `KALKULATOR-EMERYTALNY`) z obsługą CSRF, loginWithIdToken, customToken, global logout.
+- Kontrola właściciela po stronie klienta w każdej aplikacji — tylko `marcink0408@gmail.com` ma dostęp.
+- Reguły baz danych (właściciel + email_verified) zaimplementowane w kodzie, oczekujące na wdrożenie w Firebase Console.
+- **Oczekujące na wdrożenie przez właściciela:** wdrożenie backendu SSO (HTTPS), zmienne `VITE_SSO_BACKEND_URL` w aplikacjach, certyfikat usługi Firebase w backendu, CORS oraz reguły baz w Firebase Console. Do momentu wdrożenia backendu aplikacje działają z własnym logowaniem Google (Firebase Auth na jednej domenie), bez centralnego zarządzania sesją.
 - Dodawanie kolejnych aplikacji w przyszłości zgodnie z tym samym schematem.
 - Niezależne wdrażanie każdej aplikacji.
 
