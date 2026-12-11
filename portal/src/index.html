@@ -579,6 +579,7 @@
   <script src="js/notifications.js"></script>
   <script src="js/marcin-dom-integration.js"></script>
   <script src="js/market-status-integration.js"></script>
+  <script src="js/monopoly-go-karty-integration.js"></script>
   <script>
     const sidebarToggle = document.getElementById('sidebarToggle');
     const appSidebar = document.getElementById('appSidebar');
@@ -868,6 +869,21 @@
           MARCIN_NOTIFICATIONS.registerAdapter(msAdapter);
         }
         console.log('[Portal] Zarejestrowano adapter Market Status (AI, wyszukiwarka, powiadomienia)');
+      }
+
+      // ── Rejestracja adaptera Monopoly GO – Karty ──
+      if (typeof window.MONOPOLY_GO_KARTY_INTEGRATION !== 'undefined') {
+        var mgkAdapter = window.MONOPOLY_GO_KARTY_INTEGRATION;
+        if (typeof MARCIN_AI_ASSISTANT !== 'undefined' && MARCIN_AI_ASSISTANT.registerAdapter) {
+          MARCIN_AI_ASSISTANT.registerAdapter(mgkAdapter);
+        }
+        if (typeof MARCIN_GLOBAL_SEARCH !== 'undefined' && MARCIN_GLOBAL_SEARCH.registerProvider) {
+          MARCIN_GLOBAL_SEARCH.registerProvider(mgkAdapter);
+        }
+        if (typeof MARCIN_NOTIFICATIONS !== 'undefined' && MARCIN_NOTIFICATIONS.registerAdapter) {
+          MARCIN_NOTIFICATIONS.registerAdapter(mgkAdapter);
+        }
+        console.log('[Portal] Zarejestrowano adapter Monopoly GO – Karty (AI, wyszukiwarka, powiadomienia)');
       }
 
       // Przycisk asystenta AI (topbar)

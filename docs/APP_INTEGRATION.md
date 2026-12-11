@@ -80,6 +80,19 @@ Adres aplikacji: `https://marcink0408-hue.github.io/market-status/`
 
 Pojedynczy `index.html`, Firebase (`monopoly-go-c374f`, `marvel_album`), OCR (Tesseract.js). Kolekcje, karty, wyszukiwanie, filtrowanie, blitze, skanowanie. SSO: klient `window.MONOPOLY_SSO` w `index.html`.
 
+#### Integracja z MARCIN PLATFORM
+
+Monopoly GO – Karty jest zintegrowany z portalem przez adapter postMessage (`js/integration/portal-bridge.js` w aplikacji oraz `portal/src/js/monopoly-go-karty-integration.js` w portalu).
+
+**Aktywne możliwości integracyjne:**
+- `aiIntegration: true` – adapter udostępnia kontekst dla centralnego asystenta AI (statystyki kolekcji, postęp albumów, karty do ukończenia zestawów, duplikaty do wymiany, historia wymian, karty pasujące do zapytania)
+- `searchAdapter: true` – adapter udostępnia wyniki dla globalnej wyszukiwarki (karty, albumy/zestawy, wymiany)
+- `notificationAdapter: true` – adapter udostępnia powiadomienia (ukończenie zestawu, postęp albumu, nowe duplikaty, karty dostępne do wymiany, ostatnia brakująca karta)
+
+Komunikacja odbywa się przez ukryty iframe w portalu i `postMessage` z weryfikacją `origin` i `source`. Żadne tokeny uwierzytelniające nie są przekazywane.
+
+Adres aplikacji: `https://marcink0408-hue.github.io/MONOPOLY-GO---KARTY/`
+
 ### Kalkulator Emerytalny
 
 Pojedynczy `index.html`, Firebase (`monopoly-go-c374f`, `kalkulator_emerytalny_warianty`), Chart.js. Formularze, warianty, symulacje, wyniki, wykresy, zestawienia, ustawienia. SSO: klient `window.KALKULATOR_SSO` w `index.html`.

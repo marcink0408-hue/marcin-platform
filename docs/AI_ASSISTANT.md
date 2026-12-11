@@ -60,6 +60,8 @@ MARCIN DOM (`notatnik-mamy`) jest pierwszą aplikacją z zaimplementowanym i akt
 
 Market Status (`market-status`) jest drugą aplikacją z zaimplementowanym i aktywnym adapterem asystenta AI (`aiIntegration: true` w rejestrze).
 
+Monopoly GO – Karty (`monopoly-go-karty`) jest trzecią aplikacją z zaimplementowanym i aktywnym adapterem asystenta AI (`aiIntegration: true` w rejestrze).
+
 Adapter MARCIN DOM udostępnia asystentowi:
 - liczbę rekordów w każdej kolekcji (notatki, paragony, dokumenty, media, przychody, wydatki),
 - ostatnią aktywność z linkami do modułów,
@@ -75,6 +77,15 @@ Adapter Market Status udostępnia asystentowi:
 - dostępne strategie i setupy,
 - aktualność danych (data ostatniej świecy),
 - ograniczenia i ostrzeżenia dotyczące danych.
+
+Adapter Monopoly GO – Karty udostępnia asystentowi:
+- liczbę posiadanych kart, brakujących kart i duplikatów (łącznie oraz sztuki),
+- postęp albumów/zestawów (posiadane z całkowitej liczby, procent ukończenia, ukończone i w toku),
+- karty potrzebne do ukończenia zestawów (brakujące w niekompletnych albumach),
+- karty dostępne do wymiany (duplikaty z liczbą sztuk),
+- historię wymian (partner, typ, data, status),
+- statystyki kolekcji (łącznie kart, posiadane, brakujące, duplikaty, albumy, wymiany),
+- karty pasujące do zapytania użytkownika (filtrowane po nazwie, typie, rzadkości).
 
 Komunikacja obu aplikacji odbywa się przez `postMessage` z ukrytego iframa w portalu do aplikacji, z weryfikacją `origin` i `source`. Żadne tokeny ani klucze API nie są przekazywane.
 
@@ -100,8 +111,11 @@ Komunikacja obu aplikacji odbywa się przez `postMessage` z ukrytego iframa w po
 ## 5. Stan na tym etapie
 
 - **Zaimplementowany szkielet architektoniczny** – interfejs, kontekst, historia, abstrakcja dostawcy modelu i adaptery aplikacji.
-- Brak rzeczywistego dostawcy modelu AI (używany jest `DemoProvider`).
-- Brak adapterów aplikacji – wszystkie aplikacje mają `aiIntegration: false` w rejestrze.
+- Brak rzeczywistego dostawcy modelu AI (używany jest `DemoProvider`). Asystent działa jako szkielet architektoniczny – interfejs, kontekst, historia i adaptery są gotowe, ale brak rzeczywistego dostawcy modelu.
+- Aktywne adaptery aplikacji w rejestrze:
+  - **MARCIN DOM** (`marcin-dom`) – `aiIntegration: true`, `searchAdapter: true`, `notificationAdapter: true`
+  - **Market Status** (`market-status`) – `aiIntegration: true`, `searchAdapter: true`, `notificationAdapter: true`
+  - **Monopoly GO – Karty** (`monopoly-go-karty`) – `aiIntegration: true`, `searchAdapter: true`, `notificationAdapter: true`
 - Nie wdrażamy płatnych modeli AI ani usług chmurowych AI bez zgody użytkownika.
 - Brak kluczy API w kodzie frontendowym.
 

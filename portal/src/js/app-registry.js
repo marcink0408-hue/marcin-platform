@@ -151,18 +151,18 @@ MARCIN_REGISTRY.register('marcin-dom', {
 
 MARCIN_REGISTRY.register('monopoly-go-karty', {
   title: 'Monopoly GO – Karty',
-  desc: 'Kolekcja kart i albumy',
+  desc: 'Kolekcja kart, albumy, wymiany i postęp zbiorów',
   url: 'https://marcink0408-hue.github.io/MONOPOLY-GO---KARTY/',
   icon: '🃏',
   color: '#f0c419',
   group: 'gra',
   category: 'Rozrywka',
-  version: '1.0',
+  version: '1.0.0',
   visible: true,
   status: 'aktywna',
-  aiIntegration: false,
-  searchAdapter: false,
-  notificationAdapter: false,
+  aiIntegration: true,
+  searchAdapter: true,
+  notificationAdapter: true,
 });
 
 MARCIN_REGISTRY.register('kalkulator-emerytalny', {

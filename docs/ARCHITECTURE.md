@@ -64,6 +64,7 @@ Domyślnie używany jest `DemoProvider` – szkielet architektoniczny bez rzeczy
 Aktywne adaptery aplikacji:
 - **MARCIN DOM** (`marcin-dom`) – `aiIntegration: true`, `searchAdapter: true`, `notificationAdapter: true`
 - **Market Status** (`market-status`) – `aiIntegration: true`, `searchAdapter: true`, `notificationAdapter: true`
+- **Monopoly GO – Karty** (`monopoly-go-karty`) – `aiIntegration: true`, `searchAdapter: true`, `notificationAdapter: true`
 
 Brak kluczy API w kodzie frontendowym. Brak płatnych usług. Brak fikcyjnych endpointów.
 
