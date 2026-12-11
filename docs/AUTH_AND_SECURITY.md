@@ -60,23 +60,25 @@ Dane rynkowe (pliki JSON w `output/` / `data/`) są publiczne i mogą być pobie
 ## Sekrety
 Prawdziwe klucze Firebase (`apiKey`, `authDomain`, `databaseURL`, `projectId`, `appId`) zostały usunięte z publicznych plików `index.html` (MONOPOLY, KALKULATOR) i zastąpione pustymi placeholderami. Konfiguracja musi zostać uzupełniona ręcznie (patrz `docs/MANUAL_CONFIGURATION.md`).
 
-## Architektura SSO
+## Architektura SSO (stan wdrożony w kodzie)
 
-1. Centralne logowanie Google w portalu MARCIN PLATFORM (Firebase Auth).
-2. Portal ustanawia sesję przez niezależny backend SSO (`marcin-platform/sso-backend`): weryfikuje token ID Firebase, wystawia ciasteczko sesji `marcin_session` (`HttpOnly`, `Secure`, `SameSite=None`).
-3. Aplikacje przy wejściu weryfikują sesję przez `GET /api/session/verify` (z ciasteczkiem, `credentials: include`). Jeśli sesja aktywna, pomijają ekran logowania i logują się w lokalnym Firebase Auth przez niestandardowy token (`POST /api/session/custom-token` → `signInWithCustomToken`), dzięki czemu reguły baz (`auth != null`) działają bez ponownego wyświetlania okna Google.
-4. Globalne wylogowanie: wylogowanie z portalu wywołuje `POST /api/session/global-logout`, czyści ciasteczka sesji we wszystkich originach i odwołuje odświeżanie Firebase (`admin.auth().revokeRefreshTokens`).
-5. Tokeny nie są przekazywane w URL, nie są zapisywane w `localStorage`, nie są udostępniane przez niezabezpieczone `postMessage`.
+Wszystkie aplikacje korzystają z JEDNEGO centralnego projektu Firebase `marcin-dom` do uwierzytelniania. Firebase Auth przechowuje sesję w IndexedDB na tym samym originie (`marcink0408-hue.github.io`), więc sesja jest automatycznie współdzielona między wszystkimi aplikacjami bez ciasteczek cross-origin.
+
+1. Centralne logowanie Google w dowolnej aplikacji lub portalu (Firebase Auth, projekt `marcin-dom`). Tylko `marcink0408@gmail.com` ma dostęp.
+2. Po zalogowaniu aplikacja wysyła Firebase ID token do backendu SSO (`POST /api/session/login`, nagłówek `Authorization: Bearer <idToken>`). Backend weryfikuje token i rejestruje sesję użytkownika — wyłącznie do celów globalnego wylogowania.
+3. Przy wejściu do każdej aplikacji `onAuthStateChanged` przywraca sesję z IndexedDB — brak ponownego logowania, brak ekranu logowania dla już zalogowanego użytkownika.
+4. Globalne wylogowanie: `POST /api/session/global-logout` z `Authorization: Bearer <idToken>` → backend wywołuje `revokeRefreshTokens(uid)` we wszystkich skonfigurowanych projektach Firebase (`marcin-dom`, `monopoly-go-c374f`).
+5. Brak tokenów w URL, brak długotrwałych tokenów w `localStorage`/`sessionStorage`, brak ciasteczek `SameSite=None` (third-party cookies).
 
 ## Ograniczenia i czynności ręczne
-Pełne SSO między różnymi originami wymaga:
-- wspólnej domeny (lub wspólnej domeny ciasteczka) dla portalu i aplikacji,
-- wdrożenia backendu SSO (darmowy tiers, np. Render/Railway),
-- skonfigurowania CORS (`CORS_ORIGIN`), domeny ciasteczka (`COOKIE_DOMAIN`),
-- dodania autoryzowanych domen w Firebase Console,
-- certyfikatu usługi Firebase (service account) jako zmiennej `FIREBASE_SERVICE_ACCOUNT` w backendu.
 
-Bez tych kroków aplikacje wymagają osobnego logowania. Szczegóły w `docs/MANUAL_CONFIGURATION.md`.
+Backend SSO jest opcjonalny i służy wyłącznie do globalnego wylogowania. Aby włączyć globalne wylogowanie:
+- wdrożyć backend SSO na hoście HTTPS (np. darmowy Render),
+- ustawić `VITE_SSO_BACKEND_URL` w każdej aplikacji (GitHub Secrets / .env),
+- skonfigurować `CORS_ORIGIN` w backendu na originy aplikacji,
+- dodać certyfikat usługi Firebase (service account) jako zmienną `FIREBASE_SERVICE_ACCOUNTS` w backendu (projekty: `marcin-dom`, `monopoly-go-c374f`).
+
+Bez backendu SSO aplikacje działają z własnym logowaniem Google (jedna domena, jeden projekt) — logowanie raz, dostęp we wszystkich aplikacjach, ale brak scentralizowanego odwoływania refresh tokenów. Szczegóły w `docs/MANUAL_CONFIGURATION.md`.
 
 ## Wdrożenie reguł
 Zawartość plików `database.rules.json` z każdego repozytorium należy wgrać do Firebase Console → Realtime Database → Rules (lub `firebase deploy`). Więcej w `docs/MANUAL_CONFIGURATION.md`.
