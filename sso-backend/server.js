@@ -192,27 +192,33 @@ app.post('/api/session/login', csrfProtection, async (req, res) => {
     }
     const portalAdmin = getPortalAdminApp();
     if (!portalAdmin) {
+      console.warn('[SSO Backend] Login: brak skonfigurowanego Firebase Admin dla projektu portalu.');
       return res.status(503).json({ error: 'Backend nie jest skonfigurowany (brak certyfikatu usługi Firebase dla projektu portalu).' });
     }
     const { idToken } = req.body || {};
     if (!idToken) {
+      console.warn('[SSO Backend] Login: brak idToken w ciele żądania.');
       return res.status(400).json({ error: 'Brak idToken.' });
     }
     const decoded = await portalAdmin.auth().verifyIdToken(idToken);
     // Tylko właściciel konta może korzystać z ekosystemu. Sprawdzenie e-mail i zweryfikowanego statusu.
     if (decoded.email !== OWNER_EMAIL) {
+      console.warn('[SSO Backend] Login: odrzucono e-mail różny od właściciela:', decoded.email);
       return res.status(403).json({ error: 'Dostęp zabroniony. Aplikacja jest prywatna – tylko właściciel konta może się zalogować.' });
     }
     if (!decoded.email_verified) {
+      console.warn('[SSO Backend] Login: e-mail nie zweryfikowany:', decoded.email);
       return res.status(403).json({ error: 'E-mail nie został zweryfikowany w koncie Google.' });
     }
     const sid = makeSession(decoded);
     res.cookie(SESSION_COOKIE, sid, cookieOpts);
+    console.log('[SSO Backend] Login udany:', decoded.email, 'uid:', decoded.uid);
     return res.json({
       ok: true,
       user: { uid: decoded.uid, email: decoded.email, displayName: decoded.displayName },
     });
   } catch (e) {
+    console.warn('[SSO Backend] Login nieudany:', e.code || e.name || 'błąd nieznany', '-', e.message);
     return res.status(401).json({ error: 'Nieprawidłowy lub wygasły token Firebase.' });
   }
 });
@@ -226,8 +232,10 @@ app.get('/api/session/verify', (req, res) => {
   const sid = req.cookies[SESSION_COOKIE];
   const s = sid ? getSession(sid) : null;
   if (!s) {
+    console.warn('[SSO Backend] Verify: brak aktywnej sesji (brak lub wygasłe ciasteczko marcin_session).');
     return res.status(401).json({ error: 'Brak aktywnej sesji.' });
   }
+  console.log('[SSO Backend] Verify: sesja aktywna dla:', s.email);
   return res.json({ ok: true, user: { uid: s.uid, email: s.email, displayName: s.displayName } });
 });
 
