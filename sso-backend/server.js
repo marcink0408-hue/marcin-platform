@@ -78,6 +78,15 @@ if (servicesAccountsJson) {
   }
 }
 
+// Dedukowane poświadczenia dla SSO Monopoly GO – Karty (alternatywa dla mapy FIREBASE_SERVICE_ACCOUNTS).
+// FIREBASE_SERVICE_ACCOUNT_MARCIN_DOM – weryfikacja Google ID tokena (projekt marcin-dom).
+// FIREBASE_SERVICE_ACCOUNT_MONOPOLY_DB – wystawienie Custom Token (projekt monopoly-go-c374f).
+const marcinDomSa = process.env.FIREBASE_SERVICE_ACCOUNT_MARCIN_DOM;
+if (marcinDomSa) initAdminApp('marcin-dom', marcinDomSa);
+
+const monopolyDbSa = process.env.FIREBASE_SERVICE_ACCOUNT_MONOPOLY_DB;
+if (monopolyDbSa) initAdminApp('monopoly-go-c374f', monopolyDbSa);
+
 // Projekt używany do weryfikacji tokenów ID z portalu (logowanie Google).
 function getPortalAdminApp() {
   if (PORTAL_PROJECT_ID && adminApps.has(PORTAL_PROJECT_ID)) return adminApps.get(PORTAL_PROJECT_ID);
@@ -248,22 +257,65 @@ app.post('/api/session/custom-token', csrfProtection, async (req, res) => {
     if (!rateLimit(clientIp)) {
       return res.status(429).json({ error: 'Za wiele żądań tokenu. Spróbuj ponownie później.' });
     }
+
+    // Google ID Token pobieramy wyłącznie z nagłówka Authorization: Bearer <idToken>.
+    // Nie ufamy polu idToken ani emailowi przesłanemu w ciele żądania przez frontend.
+    const authHeader = req.headers.authorization || '';
+    const idToken = authHeader.startsWith('Bearer ')
+      ? authHeader.slice(7)
+      : null;
     const { projectId } = req.body || {};
-    const targetAdmin = getProjectAdminApp(projectId);
-    if (!targetAdmin) {
-      return res.status(403).json({ error: 'Projekt docelowy nie jest dozwolony lub nie jest skonfigurowany w backendu.' });
+
+    if (!idToken) {
+      return res.status(401).json({ error: 'Brak Google ID tokena.' });
     }
+    if (projectId !== 'monopoly-go-c374f') {
+      return res.status(403).json({ error: 'Niedozwolony projekt docelowy.' });
+    }
+
+    const portalAdmin = getPortalAdminApp();
+    const targetAdmin = getProjectAdminApp(projectId);
+    if (!portalAdmin || !targetAdmin) {
+      return res.status(500).json({ error: 'Backend SSO nie jest skonfigurowany (brak poświadczeń Admin SDK).' });
+    }
+
+    // Istniejący mechanizm sesji SSO (ciasteczko marcin_session ustawione przy /api/session/login).
     const sid = req.cookies[SESSION_COOKIE];
     const s = sid ? getSession(sid) : null;
     if (!s) {
       return res.status(401).json({ error: 'Brak aktywnej sesji SSO.' });
     }
-    const customToken = await targetAdmin.auth().createCustomToken(s.uid, {
-      email: s.email,
-      name: s.displayName,
+
+    // 1. Weryfikacja Google ID tokena w projekcie marcin-dom (weryfikuje podpis i wystawcę).
+    let decoded;
+    try {
+      decoded = await portalAdmin.auth().verifyIdToken(idToken);
+    } catch (err) {
+      console.error('[SSO Backend] Błąd weryfikacji ID tokena:', err.message);
+      return res.status(401).json({ error: 'Nieprawidłowy Google ID token.' });
+    }
+
+    // 2. Weryfikacja tożsamości właściciela po stronie serwera.
+    // Używamy wyłącznie zweryfikowanego tokena, nie danych z body requestu.
+    if (decoded.email !== OWNER_EMAIL) {
+      return res.status(403).json({ error: 'Adres e-mail nie należy do właściciela.' });
+    }
+    if (decoded.email_verified !== true) {
+      return res.status(403).json({ error: 'Adres e-mail nie został zweryfikowany.' });
+    }
+
+    // 3. Wystawienie Custom Token z dedykowanym custom claimiem owner: true.
+    const customToken = await targetAdmin.auth().createCustomToken(decoded.uid, {
+      owner: true,
     });
-    return res.json({ ok: true, customToken, user: { uid: s.uid, email: s.email, displayName: s.displayName } });
+
+    return res.json({
+      ok: true,
+      customToken,
+      user: { uid: decoded.uid, email: decoded.email, displayName: decoded.displayName },
+    });
   } catch (e) {
+    console.error('[SSO Backend] Błąd wystawiania Custom Token:', e.message);
     return res.status(500).json({ error: 'Nie można wystawić tokenu.' });
   }
 });
