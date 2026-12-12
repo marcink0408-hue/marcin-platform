@@ -166,7 +166,7 @@
         provider.setCustomParameters({ prompt: 'select_account' });
         const result = await signInWithPopup(auth, provider);
         const OWNER_EMAIL = 'marcink0408@gmail.com';
-        if (result.user.email !== OWNER_EMAIL || result.user.email_verified !== true) {
+        if (result.user.email !== OWNER_EMAIL || result.user.emailVerified !== true) {
           await signOut(auth);
           throw new Error('Nieuprawnione konto. Tylko właściciel z zweryfikowanym e-mailem może korzystać z ekosystemu.');
         }
@@ -240,7 +240,7 @@
     if (auth) {
       const OWNER_EMAIL = 'marcink0408@gmail.com';
       onAuthStateChanged(auth, (user) => {
-        if (user && (user.email !== OWNER_EMAIL || user.email_verified !== true)) {
+        if (user && (user.email !== OWNER_EMAIL || user.emailVerified !== true)) {
           signOut(auth).catch(() => {});
           window.MARCIN_AUTH.user = null;
           window.MARCIN_AUTH.isAuthenticated = false;
@@ -269,7 +269,7 @@
 
       if (!window.MARCIN_AUTH.hasFirebaseConfig) {
         if (configError) configError.style.display = 'block';
-        if (loginScreen) loginScreen.style.display = 'none';
+        if (loginScreen) loginScreen.style.display = 'flex';
         if (appShell) appShell.style.display = 'none';
         if (ssoStatus) ssoStatus.textContent = 'Brak konfiguracji Firebase.';
         return;
@@ -277,7 +277,7 @@
 
       const OWNER_EMAIL = 'marcink0408@gmail.com';
       const authed = window.MARCIN_AUTH.isAuthenticated || !!window.MARCIN_AUTH.ssoUser;
-      const isOwner = user && user.email === OWNER_EMAIL && user.email_verified === true;
+      const isOwner = user && user.email === OWNER_EMAIL && user.emailVerified === true;
       if (authed && user && isOwner) {
         if (loginScreen) loginScreen.style.display = 'none';
         if (appShell) appShell.style.display = 'flex';
