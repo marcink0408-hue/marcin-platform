@@ -250,7 +250,7 @@
           return;
         }
         window.MARCIN_AUTH.user = user;
-        window.MARCIN_AUTH.isAuthenticated = !!user && user.email_verified === true;
+        window.MARCIN_AUTH.isAuthenticated = !!user && user.emailVerified === true;
         if (user) {
           user.getIdToken().then(t => { window.MARCIN_AUTH.idToken = t; }).catch(() => { window.MARCIN_AUTH.idToken = null; });
         } else { window.MARCIN_AUTH.idToken = null; }
