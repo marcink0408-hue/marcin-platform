@@ -172,6 +172,16 @@ app.use(cors(corsOpts));
 app.use(cookieParser());
 app.use(express.json({ limit: '100kb' }));
 
+// Strona główna backendu SSO MARCIN PLATFORM.
+app.get('/', (req, res) => {
+  return res.status(200).json({ name: 'MARCIN PLATFORM SSO Backend', status: 'running' });
+});
+
+// Healthcheck backendu SSO (brak danych konfiguracyjnych ani użytkowników w odpowiedzi).
+app.get('/health', (req, res) => {
+  return res.status(200).json({ status: 'ok' });
+});
+
 // Dostarcz token CSRF klientowi (bezpieczne, tylko-czytanie endpoint).
 app.get('/api/session/csrf-token', (req, res) => {
   let token = req.cookies[CSRF_COOKIE];
