@@ -150,16 +150,9 @@ function csrfProtection(req, res, next) {
   next();
 }
 
-// Dostarcz token CSRF klientowi (bezpieczne, tylko-czytanie endpoint).
-app.get('/api/session/csrf-token', (req, res) => {
-  let token = req.cookies[CSRF_COOKIE];
-  if (!token) {
-    token = makeCsrfToken();
-    res.cookie(CSRF_COOKIE, token, { ...cookieOpts, sameSite: 'lax' });
-  }
-  return res.json({ ok: true, csrfToken: token });
-});
-
+// Middleware musi być zarejestrowane PRZED trasami – w przeciwnym razie
+// endpointy zdefiniowane wcześniej nie mają dostępu do req.cookies (cookie-parser)
+// ani nagłówków CORS (cors), co powoduje błąd 500 na /api/session/csrf-token.
 const corsOrigins = CORS_ORIGIN ? CORS_ORIGIN.split(',').map((s) => s.trim()).filter(Boolean) : [];
 const corsOpts = {
   origin: corsOrigins.length ? corsOrigins : true,
@@ -169,6 +162,16 @@ const corsOpts = {
 app.use(cors(corsOpts));
 app.use(cookieParser());
 app.use(express.json({ limit: '100kb' }));
+
+// Dostarcz token CSRF klientowi (bezpieczne, tylko-czytanie endpoint).
+app.get('/api/session/csrf-token', (req, res) => {
+  let token = req.cookies[CSRF_COOKIE];
+  if (!token) {
+    token = makeCsrfToken();
+    res.cookie(CSRF_COOKIE, token, cookieOpts);
+  }
+  return res.json({ ok: true, csrfToken: token });
+});
 
 app.get('/api/session/health', (req, res) => {
   res.json({
