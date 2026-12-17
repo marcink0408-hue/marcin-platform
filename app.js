@@ -278,47 +278,97 @@ function calcWoda() {
 // ========== WCZYTYWANIE Z FIREBASE PRZY STARCIE ==========
 async function loadFromFirebase(key) {
     if (!firebaseReady || !db) return;
+
     try {
         const snapshot = await get(ref(db, "kalkulator_media/" + key));
         const data = snapshot.val();
         if (!data) return;
+
         if (key === "prad") {
-            if (data.odczyt !== undefined) document.getElementById("curr-peak-am-prad").value = data.odczyt;
-            if (data.poprzedni !== undefined) document.getElementById("prev-peak-am-prad").value = data.poprzedni;
-            if (data.stawka !== undefined) document.getElementById("price-sell-am-prad").value = data.stawka;
-        } else if (key === "gaz") {
+            if (data.currPeakAm !== undefined) document.getElementById("curr-peak-am-prad").value = data.currPeakAm;
+            if (data.currPeakPm !== undefined) document.getElementById("curr-peak-pm-prad").value = data.currPeakPm;
+            if (data.currOffpeak !== undefined) document.getElementById("curr-offpeak-prad").value = data.currOffpeak;
+
+            if (data.prevPeakAm !== undefined) document.getElementById("prev-peak-am-prad").value = data.prevPeakAm;
+            if (data.prevPeakPm !== undefined) document.getElementById("prev-peak-pm-prad").value = data.prevPeakPm;
+            if (data.prevOffpeak !== undefined) document.getElementById("prev-offpeak-prad").value = data.prevOffpeak;
+
+            if (data.readingDate) document.getElementById("reading-date-prad").value = data.readingDate;
+            if (data.periodStartDate) document.getElementById("period-start-date-prad").value = data.periodStartDate;
+        }
+        else if (key === "gaz") {
             if (data.odczyt !== undefined) document.getElementById("current-meter-gaz").value = data.odczyt;
             if (data.poprzedni !== undefined) document.getElementById("initial-meter-gaz").value = data.poprzedni;
+            if (data.readingDate) document.getElementById("reading-date-gaz").value = data.readingDate;
+            if (data.periodStartDate) document.getElementById("period-start-date-gaz").value = data.periodStartDate;
             if (data.stawka !== undefined) document.getElementById("price-fuel-gaz").value = data.stawka;
-        } else {
+        }
+        else if (key === "woda") {
             if (data.odczyt !== undefined) document.getElementById("current-meter-woda").value = data.odczyt;
             if (data.poprzedni !== undefined) document.getElementById("initial-meter-woda").value = data.poprzedni;
+            if (data.readingDate) document.getElementById("reading-date-woda").value = data.readingDate;
+            if (data.periodStartDate) document.getElementById("period-start-date-woda").value = data.periodStartDate;
             if (data.stawka !== undefined) document.getElementById("price-per-m3-woda").value = data.stawka;
         }
     } catch (e) {
-        console.error("Błąd wczytywania " + key + " z Firebase:", e);
+        console.error("Błąd wczytywania " + key + ":", e);
     }
 }
 
 // ========== FIREBASE ==========
 async function saveReading(key) {
-    if (!firebaseReady || !db) { setSync("error", "Firebase nie jest gotowy"); return; }
-    let payload;
+    if (!firebaseReady || !db) {
+        setSync("error", "Firebase nie jest gotowy");
+        return;
+    }
+
+    let payload = { data: new Date().toISOString() };
+
     if (key === "prad") {
         payload = {
-            odczyt: gPrad("curr-peak-am-prad"), poprzedni: gPrad("prev-peak-am-prad"),
-            stawka: gPrad("price-sell-am-prad"), data: new Date().toISOString()
+            ...payload,
+            // bieżące odczyty (3 strefy)
+            currPeakAm: gPrad("curr-peak-am-prad"),
+            currPeakPm: gPrad("curr-peak-pm-prad"),
+            currOffpeak: gPrad("curr-offpeak-prad"),
+            // stany początkowe (3 strefy)
+            prevPeakAm: gPrad("prev-peak-am-prad"),
+            prevPeakPm: gPrad("prev-peak-pm-prad"),
+            prevOffpeak: gPrad("prev-offpeak-prad"),
+            // daty
+            readingDate: document.getElementById("reading-date-prad")?.value || "",
+            periodStartDate: document.getElementById("period-start-date-prad")?.value || "",
+            // stawki (opcjonalnie)
+            priceSellAm: gPrad("price-sell-am-prad"),
+            priceSellPm: gPrad("price-sell-pm-prad"),
+            priceSellOff: gPrad("price-sell-off-prad"),
         };
     } else if (key === "gaz") {
-        payload = { odczyt: gGaz("current-meter-gaz"), poprzedni: gGaz("current-meter-gaz"), stawka: gGaz("price-fuel-gaz"), data: new Date().toISOString() };
-    } else {
-        payload = { odczyt: gWoda("current-meter-woda"), poprzedni: gWoda("current-meter-woda"), stawka: gWoda("price-per-m3-woda"), data: new Date().toISOString() };
+        payload = {
+            ...payload,
+            odczyt: gGaz("current-meter-gaz"),
+            poprzedni: gGaz("initial-meter-gaz"),
+            readingDate: document.getElementById("reading-date-gaz")?.value || "",
+            periodStartDate: document.getElementById("period-start-date-gaz")?.value || "",
+            stawka: gGaz("price-fuel-gaz"),
+        };
+    } else if (key === "woda") {
+        payload = {
+            ...payload,
+            odczyt: gWoda("current-meter-woda"),
+            poprzedni: gWoda("initial-meter-woda"),
+            readingDate: document.getElementById("reading-date-woda")?.value || "",
+            periodStartDate: document.getElementById("period-start-date-woda")?.value || "",
+            stawka: gWoda("price-per-m3-woda"),
+        };
     }
+
     try {
         await set(ref(db, "kalkulator_media/" + key), payload);
         setSync("ok", "Zapisano " + key + " do Firebase");
     } catch (e) {
-        console.error("Błąd zapisu:", e); setSync("error", "Błąd zapisu do Firebase");
+        console.error("Błąd zapisu:", e);
+        setSync("error", "Błąd zapisu do Firebase");
     }
 }
 
@@ -333,24 +383,31 @@ function listenFirebase(key) {
 }
 
 // ========== EVENTY ==========
-document.getElementById("set-as-initial-btn-prad").addEventListener("click", function () {
-    saveReading("prad");
+document.getElementById("set-as-initial-btn-prad").addEventListener("click", async function () {
+    // 1. Najpierw skopiuj bieżące → początkowe
     ["prev-peak-am-prad", "prev-peak-pm-prad", "prev-offpeak-prad"].forEach(function (id, i) {
         document.getElementById(id).value = document.getElementById(["curr-peak-am-prad", "curr-peak-pm-prad", "curr-offpeak-prad"][i]).value;
     });
     document.getElementById("period-start-date-prad").value = document.getElementById("reading-date-prad").value;
+
+    // 2. Potem zapisz już zaktualizowane wartości
+    await saveReading("prad");
     calcPrad();
 });
-document.getElementById("set-as-initial-btn-gaz").addEventListener("click", function () {
-    saveReading("gaz");
+
+document.getElementById("set-as-initial-btn-gaz").addEventListener("click", async function () {
     document.getElementById("initial-meter-gaz").value = document.getElementById("current-meter-gaz").value;
     document.getElementById("period-start-date-gaz").value = document.getElementById("reading-date-gaz").value;
+
+    await saveReading("gaz");
     calcGaz();
 });
-document.getElementById("set-as-initial-btn-woda").addEventListener("click", function () {
-    saveReading("woda");
+
+document.getElementById("set-as-initial-btn-woda").addEventListener("click", async function () {
     document.getElementById("initial-meter-woda").value = document.getElementById("current-meter-woda").value;
     document.getElementById("period-start-date-woda").value = document.getElementById("reading-date-woda").value;
+
+    await saveReading("woda");
     calcWoda();
 });
 
