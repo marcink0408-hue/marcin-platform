@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Zużycia Wody - MZBM Pyskowice</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: { 50: '#f0f9ff', 100: '#e0f2fe', 500: '#0284c7', 600: '#0369a1', 700: '#075985' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        input:focus { outline: none; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2); }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 pb-12">
+
+    <header class="bg-gradient-to-r from-sky-700 via-sky-600 to-teal-600 text-white shadow-md">
+        <div class="max-w-4xl mx-auto px-4 py-6 sm:px-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="p-2.5 bg-white/10 backdrop-blur rounded-xl">
+                        <i class="fa-solid fa-droplet text-2xl text-sky-200"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold tracking-tight sm:text-2xl">Kalkulator Zużycia Wody</h1>
+                        <p class="text-xs sm:text-sm text-sky-100 font-light">Rozliczenie II Półrocze 2026 (MZBM-TBS Pyskowice)</p>
+                    </div>
+                </div>
+                <div class="hidden sm:block text-right text-xs text-sky-100">
+                    <span class="inline-block bg-white/10 px-3 py-1 rounded-full backdrop-blur">
+                        <i class="fa-regular fa-calendar-check mr-1"></i> Koniec okresu: 31.12.2026
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 mt-6 sm:px-6 space-y-6">
+
+        <div id="status-card" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 transition-all duration-300">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span id="status-badge" class="px-3 py-1 text-xs font-semibold rounded-full uppercase tracking-wider">Obliczanie...</span>
+                        <span class="text-xs text-slate-500">Prognoza na dzień 31.12.2026 r.</span>
+                    </div>
+                    <h2 id="status-title" class="text-3xl font-extrabold mt-2 tracking-tight">--</h2>
+                    <p id="status-description" class="text-sm text-slate-600 mt-1">Przetwarzanie wprowadzonych danych...</p>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 min-w-[220px] text-right">
+                    <span class="text-xs font-medium text-slate-400 block uppercase">Przewidywany Bilans</span>
+                    <div id="status-amount" class="text-3xl font-black text-slate-700 mt-0.5">0,00 zł</div>
+                    <span id="status-diff-m3" class="text-xs text-slate-500 mt-1 block">0,00 m³ różnicy z zaliczką</span>
+                </div>
+            </div>
+            <div class="mt-6 pt-6 border-t border-slate-100">
+                <div class="flex justify-between text-xs font-medium text-slate-600 mb-2">
+                    <span>Wykorzystanie zaliczki ryczałtowej (<span id="prepaid-label">60</span> m³)</span>
+                    <span id="progress-percentage" class="font-bold">0%</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-3.5 p-0.5 overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-sky-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-slate-400 mt-1.5 font-mono">
+                    <span>0 m³</span>
+                    <span id="progress-current-mark" class="text-slate-700 font-semibold">Aktualnie: -- m³</span>
+                    <span>Zaliczka: <span id="prepaid-end-label">60</span> m³</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-6 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                    <h3 class="font-bold text-slate-800 flex items-center">
+                        <i class="fa-solid fa-sliders text-sky-600 mr-2"></i> Parametry Odczytu
+                    </h3>
+                    <button id="reset-btn" class="text-xs text-sky-600 hover:text-sky-800 font-medium transition">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> Przywróć dane z odczytu
+                    </button>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1" for="initial-meter">
+                        Stan początkowy (początek okresu) [m³]
+                    </label>
+                    <div class="relative rounded-lg shadow-sm">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <i class="fa-solid fa-flag-checkered"></i>
+                        </div>
+                        <input type="number" step="0.001" id="initial-meter" value="252.000"
+                            class="block w-full pl-9 pr-12 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-sky-500 text-slate-800 font-mono font-medium">
+                        <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-xs text-slate-400">m³</div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="block text-xs font-semibold text-slate-600" for="current-meter">
+                            Aktualny stan licznika [m³]
+                        </label>
+                        <span class="text-[11px] text-sky-600 font-medium">Z odczytu (07.11): 294,6 m³</span>
+                    </div>
+                    <div class="relative rounded-lg shadow-sm">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-sky-600">
+                            <i class="fa-solid fa-gauge-high"></i>
+                        </div>
+                        <input type="number" step="0.001" id="current-meter" value="294.600"
+                            class="block w-full pl-9 pr-12 py-2.5 text-base border-2 border-sky-400 rounded-xl focus:border-sky-600 text-slate-900 font-mono font-bold bg-sky-50/30">
+                        <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-xs text-slate-500 font-bold">m³</div>
+                    </div>
+                </div>
+
+                <!-- PRZYCISK ZATWIERDZENIA -->
+                <button id="set-as-initial-btn" class="w-full py-2.5 px-4 bg-sky-100 hover:bg-sky-200 text-sky-800 text-sm font-semibold rounded-xl border border-sky-300 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                    Zatwierdź bieżący odczyt jako stan początkowy nowego okresu
+                </button>
+                <p class="text-[11px] text-slate-400 -mt-2">Po rozliczeniu półrocza kliknij, aby przenieść odczyt i śledzić kolejne półrocze.</p>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1" for="reading-date">
+                        Data aktualnego odczytu
+                    </label>
+                    <div class="relative rounded-lg shadow-sm">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <i class="fa-regular fa-calendar font-bold"></i>
+                        </div>
+                        <input type="date" id="reading-date" value="2026-11-07"
+                            class="block w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-sky-500 text-slate-800 font-medium">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1" for="period-start-date">
+                        Data początku okresu rozliczeniowego
+                    </label>
+                    <div class="relative rounded-lg shadow-sm">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <i class="fa-regular fa-calendar"></i>
+                        </div>
+                        <input type="date" id="period-start-date" value="2026-07-01"
+                            class="block w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-sky-500 text-slate-800 font-medium">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1" for="period-end-date">
+                        Data końca okresu rozliczeniowego
+                    </label>
+                    <div class="relative rounded-lg shadow-sm">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <i class="fa-regular fa-calendar-check"></i>
+                        </div>
+                        <input type="date" id="period-end-date" value="2026-12-31"
+                            class="block w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-sky-500 text-slate-800 font-medium">
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-slate-100">
+                    <button id="toggle-advanced" class="text-xs text-slate-500 hover:text-slate-700 font-medium flex items-center">
+                        <i class="fa-solid fa-gear mr-1.5"></i> Stawki i opłaty ryczałtowe <i class="fa-solid fa-chevron-down ml-1 text-[10px]" id="advanced-chevron"></i>
+                    </button>
+                </div>
+
+                <div id="advanced-settings" class="hidden space-y-4 pt-2">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1" for="prepaid-m3">Zaliczka [m³]</label>
+                            <input type="number" id="prepaid-m3" value="60"
+                                class="block w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-800 font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1" for="price-per-m3">Stawka [zł / m³]</label>
+                            <input type="number" step="0.01" id="price-per-m3" value="14.81"
+                                class="block w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-800 font-mono">
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-400">Stawka opłat MZBM: Woda 6,22 zł + Kanalizacja 8,59 zł = 14,81 zł/m³.</p>
+                </div>
+            </div>
+
+            <div class="lg:col-span-6 space-y-4">
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                    <h3 class="font-bold text-slate-800 text-sm flex items-center border-b border-slate-100 pb-3">
+                        <i class="fa-solid fa-chart-line text-sky-600 mr-2"></i> Statystyki i Tempo Zużycia
+                    </h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                            <span class="text-[11px] font-medium text-slate-500 block">Minęło dni okresu</span>
+                            <div class="mt-1 flex items-baseline">
+                                <span id="days-passed" class="text-xl font-bold text-slate-800">130</span>
+                                <span class="text-xs text-slate-400 ml-1">/ <span id="total-days">184</span> dni</span>
+                            </div>
+                            <span id="days-percent" class="text-[10px] text-slate-400 block mt-0.5">70.6% okresu za nami</span>
+                        </div>
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                            <span class="text-[11px] font-medium text-slate-500 block">Zużyto dotychczas</span>
+                            <div class="mt-1 flex items-baseline">
+                                <span id="used-so-far" class="text-xl font-bold text-sky-700">42.60</span>
+                                <span class="text-xs text-slate-400 ml-1">m³</span>
+                            </div>
+                            <span id="prepaid-used-percent" class="text-[10px] text-slate-400 block mt-0.5">71.0% opłaconej zaliczki</span>
+                        </div>
+                    </div>
+                    <div class="bg-sky-50/50 p-4 rounded-xl border border-sky-100 flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-full bg-sky-100 flex items-center justify-center text-sky-600">
+                                <i class="fa-solid fa-glass-water"></i>
+                            </div>
+                            <div>
+                                <span class="text-xs font-semibold text-slate-700 block">Średnie dzienne zużycie</span>
+                                <span class="text-[11px] text-slate-500">Na podstawie wpisanego stanu</span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div id="daily-m3" class="text-base font-bold text-slate-800">0,328 m³</div>
+                            <div id="daily-liters" class="text-xs font-semibold text-sky-600">~ 328 litrów/dzień</div>
+                        </div>
+                    </div>
+                    <div class="border-t border-slate-100 pt-3 space-y-2 text-xs">
+                        <div class="flex justify-between items-center text-slate-600">
+                            <span>Pozostałe dni do końca okresu:</span>
+                            <span id="days-remaining" class="font-bold text-slate-800">54 dni</span>
+                        </div>
+                        <div class="flex justify-between items-center text-slate-600">
+                            <span>Przewidywane dodatkowe zużycie:</span>
+                            <span id="predicted-extra" class="font-bold text-slate-800">17,70 m³</span>
+                        </div>
+                        <div class="flex justify-between items-center text-slate-800 font-semibold pt-2 border-t border-dashed border-slate-200 text-sm">
+                            <span>Łączne prognozowane zużycie:</span>
+                            <span id="total-predicted-m3" class="text-sky-700 font-bold">60,30 m³</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-amber-50/60 border border-amber-200/80 rounded-2xl p-4 text-xs text-amber-900 space-y-2">
+                    <div class="flex items-center font-bold text-amber-950">
+                        <i class="fa-solid fa-circle-info mr-1.5 text-amber-600"></i> Podsumowanie sytuacji
+                    </div>
+                    <p class="leading-relaxed" id="summary-text">
+                        Przy obecnym średnim zużyciu Twoje prognozowane zużycie na koniec okresu pokryje się z zaliczką.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 text-xs text-slate-600 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
+                    <i class="fa-solid fa-envelope-open-text text-lg"></i>
+                </div>
+                <div>
+                    <span class="font-bold text-slate-800 block">Następne oficjalne rozliczenie MZBM-TBS</span>
+                    <span>Stan wodomierzy należy zgłosić do <strong class="text-slate-800">7 stycznia 2027 r.</strong></span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2 text-[11px] text-slate-500 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100 self-end sm:self-auto">
+                <i class="fa-solid fa-envelope text-slate-400"></i>
+                <span>woda@mzbm-pyskowice.pl</span>
+            </div>
+        </div>
+    </main>
+
+    <footer class="max-w-4xl mx-auto px-4 mt-8 text-center text-xs text-slate-400">
+        Kalkulator przygotowany na podstawie rozliczenia MZBM-TBS Sp. z o.o. Pyskowice.
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const initialMeterInput = document.getElementById('initial-meter');
+            const currentMeterInput = document.getElementById('current-meter');
+            const readingDateInput = document.getElementById('reading-date');
+            const periodStartDateInput = document.getElementById('period-start-date');
+            const periodEndDateInput = document.getElementById('period-end-date');
+            const prepaidM3Input = document.getElementById('prepaid-m3');
+            const pricePerM3Input = document.getElementById('price-per-m3');
+
+            const resetBtn = document.getElementById('reset-btn');
+            const setAsInitialBtn = document.getElementById('set-as-initial-btn');
+            const toggleAdvancedBtn = document.getElementById('toggle-advanced');
+            const advancedSettings = document.getElementById('advanced-settings');
+            const advancedChevron = document.getElementById('advanced-chevron');
+
+            const statusBadge = document.getElementById('status-badge');
+            const statusTitle = document.getElementById('status-title');
+            const statusDescription = document.getElementById('status-description');
+            const statusAmount = document.getElementById('status-amount');
+            const statusDiffM3 = document.getElementById('status-diff-m3');
+            const statusCard = document.getElementById('status-card');
+            const progressBar = document.getElementById('progress-bar');
+            const progressPercentage = document.getElementById('progress-percentage');
+            const progressCurrentMark = document.getElementById('progress-current-mark');
+            const prepaidLabel = document.getElementById('prepaid-label');
+            const prepaidEndLabel = document.getElementById('prepaid-end-label');
+            const daysPassedEl = document.getElementById('days-passed');
+            const totalDaysEl = document.getElementById('total-days');
+            const daysPercentEl = document.getElementById('days-percent');
+            const usedSoFarEl = document.getElementById('used-so-far');
+            const prepaidUsedPercentEl = document.getElementById('prepaid-used-percent');
+            const dailyM3El = document.getElementById('daily-m3');
+            const dailyLitersEl = document.getElementById('daily-liters');
+            const daysRemainingEl = document.getElementById('days-remaining');
+            const predictedExtraEl = document.getElementById('predicted-extra');
+            const totalPredictedM3El = document.getElementById('total-predicted-m3');
+            const summaryTextEl = document.getElementById('summary-text');
+
+            toggleAdvancedBtn.addEventListener('click', () => {
+                advancedSettings.classList.toggle('hidden');
+                advancedChevron.classList.toggle('rotate-180');
+            });
+
+            resetBtn.addEventListener('click', () => {
+                initialMeterInput.value = "252.000";
+                currentMeterInput.value = "294.600";
+                readingDateInput.value = "2026-11-07";
+                periodStartDateInput.value = "2026-07-01";
+                periodEndDateInput.value = "2026-12-31";
+                prepaidM3Input.value = "60";
+                pricePerM3Input.value = "14.81";
+                calculate();
+            });
+
+            setAsInitialBtn.addEventListener('click', () => {
+                initialMeterInput.value = currentMeterInput.value;
+                periodStartDateInput.value = readingDateInput.value;
+                // Dla półrocza – jeśli kończymy II półrocze, ustawiamy I półrocze kolejnego roku
+                const endDate = new Date(periodEndDateInput.value);
+                const newStart = new Date(readingDateInput.value);
+                // Domyślnie nowy okres = 6 miesięcy od daty odczytu
+                const newEnd = new Date(newStart);
+                newEnd.setMonth(newEnd.getMonth() + 6);
+                newEnd.setDate(newEnd.getDate() - 1);
+                periodEndDateInput.value = newEnd.toISOString().slice(0, 10);
+                const today = new Date().toISOString().slice(0, 10);
+                readingDateInput.value = today;
+                calculate();
+                setAsInitialBtn.innerHTML = '<i class="fa-solid fa-check"></i> Zatwierdzono! Możesz wpisać nowy odczyt';
+                setAsInitialBtn.classList.remove('bg-sky-100', 'hover:bg-sky-200', 'text-sky-800', 'border-sky-300');
+                setAsInitialBtn.classList.add('bg-emerald-100', 'text-emerald-800', 'border-emerald-300');
+                setTimeout(() => {
+                    setAsInitialBtn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i> Zatwierdź bieżący odczyt jako stan początkowy nowego okresu';
+                    setAsInitialBtn.classList.remove('bg-emerald-100', 'text-emerald-800', 'border-emerald-300');
+                    setAsInitialBtn.classList.add('bg-sky-100', 'hover:bg-sky-200', 'text-sky-800', 'border-sky-300');
+                }, 2500);
+            });
+
+            [initialMeterInput, currentMeterInput, readingDateInput, periodStartDateInput, periodEndDateInput,
+             prepaidM3Input, pricePerM3Input].forEach(el => el.addEventListener('input', calculate));
+
+            function formatPL(num, decimals = 2) {
+                return num.toFixed(decimals).replace('.', ',');
+            }
+
+            function calculate() {
+                const initialMeter = parseFloat(initialMeterInput.value) || 0;
+                const currentMeter = parseFloat(currentMeterInput.value) || 0;
+                const readingDate = new Date(readingDateInput.value);
+                const periodStart = new Date(periodStartDateInput.value);
+                const periodEnd = new Date(periodEndDateInput.value);
+                const prepaidM3 = parseFloat(prepaidM3Input.value) || 0;
+                const pricePerM3 = parseFloat(pricePerM3Input.value) || 0;
+
+                if (isNaN(readingDate.getTime()) || isNaN(periodStart.getTime()) || isNaN(periodEnd.getTime())) return;
+
+                const TOTAL_DAYS = Math.round((periodEnd - periodStart) / (1000 * 60 * 60 * 24)) + 1;
+                let daysPassed = Math.round((readingDate - periodStart) / (1000 * 60 * 60 * 24));
+                if (daysPassed < 1) daysPassed = 1;
+                if (daysPassed > TOTAL_DAYS) daysPassed = TOTAL_DAYS;
+                const daysRemaining = Math.max(0, TOTAL_DAYS - daysPassed);
+
+                const usedSoFar = Math.max(0, currentMeter - initialMeter);
+                const dailyM3 = usedSoFar / daysPassed;
+                const dailyLiters = dailyM3 * 1000;
+                const predictedExtra = dailyM3 * daysRemaining;
+                const totalPredictedM3 = usedSoFar + predictedExtra;
+                const diffM3 = totalPredictedM3 - prepaidM3;
+                const financialBalance = diffM3 * pricePerM3;
+
+                daysPassedEl.textContent = daysPassed;
+                totalDaysEl.textContent = TOTAL_DAYS;
+                daysPercentEl.textContent = `${((daysPassed / TOTAL_DAYS) * 100).toFixed(1)}% okresu za nami`;
+                usedSoFarEl.textContent = usedSoFar.toFixed(2);
+                prepaidUsedPercentEl.textContent = prepaidM3 > 0 ? `${((usedSoFar / prepaidM3) * 100).toFixed(1)}% opłaconej zaliczki` : '—';
+                dailyM3El.textContent = `${formatPL(dailyM3, 3)} m³`;
+                dailyLitersEl.textContent = `~ ${Math.round(dailyLiters)} litrów/dzień`;
+                daysRemainingEl.textContent = `${daysRemaining} dni`;
+                predictedExtraEl.textContent = `${formatPL(predictedExtra, 2)} m³`;
+                totalPredictedM3El.textContent = `${formatPL(totalPredictedM3, 2)} m³`;
+                prepaidLabel.textContent = prepaidM3;
+                prepaidEndLabel.textContent = prepaidM3;
+
+                const progressPct = prepaidM3 > 0 ? Math.min(100, Math.max(0, (usedSoFar / prepaidM3) * 100)) : 0;
+                progressBar.style.width = `${progressPct}%`;
+                progressPercentage.textContent = `${progressPct.toFixed(1)}%`;
+                progressCurrentMark.textContent = `Aktualnie: ${usedSoFar.toFixed(1)} m³`;
+                progressBar.className = progressPct > 90
+                    ? 'h-full bg-amber-500 rounded-full transition-all duration-500'
+                    : 'h-full bg-sky-500 rounded-full transition-all duration-500';
+
+                const absAmount = Math.abs(financialBalance).toFixed(2);
+                const absDiffM3 = Math.abs(diffM3).toFixed(2);
+
+                if (Math.abs(financialBalance) < 5) {
+                    statusBadge.className = 'px-3 py-1 text-xs font-bold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+                    statusBadge.textContent = 'Idealny Bilans';
+                    statusTitle.textContent = 'Zużycie w normie ryczałtu';
+                    statusTitle.className = 'text-2xl sm:text-3xl font-extrabold mt-2 tracking-tight text-slate-800';
+                    statusDescription.textContent = `Prognozowane zużycie (${totalPredictedM3.toFixed(1)} m³) idealnie pokrywa się z opłaconą zaliczką (${prepaidM3} m³).`;
+                    statusAmount.textContent = `${financialBalance >= 0 ? '+' : '-'}${absAmount} zł`;
+                    statusAmount.className = 'text-3xl font-black text-emerald-600 mt-0.5';
+                    statusDiffM3.textContent = `${diffM3 >= 0 ? '+' : '-'}${absDiffM3} m³ od zaliczki`;
+                    statusCard.className = 'bg-white rounded-2xl p-6 shadow-sm border-2 border-emerald-200 transition-all duration-300';
+                    summaryTextEl.innerHTML = `Przy obecnym średnim zużyciu <strong>~${Math.round(dailyLiters)} litrów dziennie</strong>, Twoje prognozowane zużycie na koniec okresu wyniesie ok. <strong>${totalPredictedM3.toFixed(1)} m³</strong>. Zaliczka wynosi <strong>${prepaidM3} m³</strong> – bilans niemal idealny.`;
+                } else if (financialBalance < 0) {
+                    statusBadge.className = 'px-3 py-1 text-xs font-bold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+                    statusBadge.textContent = 'NADPŁATA / ZWROT';
+                    statusTitle.textContent = `Zwrot ok. ${absAmount} zł`;
+                    statusTitle.className = 'text-2xl sm:text-3xl font-extrabold mt-2 tracking-tight text-emerald-700';
+                    statusDescription.textContent = `Przy obecnym tempie zużyjesz łącznie ok. ${totalPredictedM3.toFixed(1)} m³, czyli o ${absDiffM3} m³ mniej niż opłacona zaliczka.`;
+                    statusAmount.textContent = `-${absAmount} zł`;
+                    statusAmount.className = 'text-3xl font-black text-emerald-600 mt-0.5';
+                    statusDiffM3.textContent = `Zużyjesz o ${absDiffM3} m³ mniej`;
+                    statusCard.className = 'bg-emerald-50/30 rounded-2xl p-6 shadow-sm border-2 border-emerald-300 transition-all duration-300';
+                    summaryTextEl.innerHTML = `Przy obecnym tempie (~${Math.round(dailyLiters)} l/dzień) zużyjesz ok. <strong>${totalPredictedM3.toFixed(1)} m³</strong> – mniej niż zaliczka <strong>${prepaidM3} m³</strong>. Spodziewany zwrot.`;
+                } else {
+                    statusBadge.className = 'px-3 py-1 text-xs font-bold rounded-full bg-rose-100 text-rose-800 border border-rose-300';
+                    statusBadge.textContent = 'DOPŁATA';
+                    statusTitle.textContent = `Szacowana dopłata: +${absAmount} zł`;
+                    statusTitle.className = 'text-2xl sm:text-3xl font-extrabold mt-2 tracking-tight text-rose-700';
+                    statusDescription.textContent = `Prognoza wskazuje na przekroczenie ryczałtu ${prepaidM3} m³ o ok. ${absDiffM3} m³ na koniec okresu.`;
+                    statusAmount.textContent = `+${absAmount} zł`;
+                    statusAmount.className = 'text-3xl font-black text-rose-600 mt-0.5';
+                    statusDiffM3.textContent = `Przekroczenie o ${absDiffM3} m³`;
+                    statusCard.className = 'bg-rose-50/30 rounded-2xl p-6 shadow-sm border-2 border-rose-300 transition-all duration-300';
+                    summaryTextEl.innerHTML = `Przy obecnym tempie (~${Math.round(dailyLiters)} l/dzień) prognozowane zużycie wyniesie ok. <strong>${totalPredictedM3.toFixed(1)} m³</strong> – więcej niż zaliczka <strong>${prepaidM3} m³</strong>. Spodziewana dopłata.`;
+                }
+            }
+
+            calculate();
+        });
+    </script>
+</body>
+</html>

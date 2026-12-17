@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Zużycia Prądu - Tauron / Pyskowice</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: { 50: '#f0fdf4', 100: '#dcfce7', 500: '#22c55e', 600: '#16a34a', 700: '#15803d' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        input:focus { outline: none; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25); }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 pb-12">
+
+    <header class="bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 text-white shadow-md">
+        <div class="max-w-4xl mx-auto px-4 py-6 sm:px-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="p-2.5 bg-white/10 backdrop-blur rounded-xl">
+                        <i class="fa-solid fa-bolt text-2xl text-emerald-200"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold tracking-tight sm:text-2xl">Kalkulator Zużycia Prądu</h1>
+                        <p class="text-xs sm:text-sm text-emerald-100 font-light">Taryfa G13 • Tauron (punkt poboru Pyskowice)</p>
+                    </div>
+                </div>
+                <div class="hidden sm:block text-right text-xs text-emerald-100">
+                    <span class="inline-block bg-white/10 px-3 py-1 rounded-full backdrop-blur">
+                        <i class="fa-regular fa-calendar-check mr-1"></i> Odczyt na koniec okresu
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 mt-6 sm:px-6 space-y-6">
+
+        <!-- Status Card -->
+        <div id="status-card" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 transition-all duration-300">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span id="status-badge" class="px-3 py-1 text-xs font-semibold rounded-full uppercase tracking-wider">Obliczanie...</span>
+                        <span class="text-xs text-slate-500">Prognoza na koniec okresu rozliczeniowego</span>
+                    </div>
+                    <h2 id="status-title" class="text-3xl font-extrabold mt-2 tracking-tight">--</h2>
+                    <p id="status-description" class="text-sm text-slate-600 mt-1">Przetwarzanie wprowadzonych danych...</p>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 min-w-[220px] text-right">
+                    <span class="text-xs font-medium text-slate-400 block uppercase">Szacowany rachunek brutto</span>
+                    <div id="status-amount" class="text-3xl font-black text-slate-700 mt-0.5">0,00 zł</div>
+                    <span id="status-kwh" class="text-xs text-slate-500 mt-1 block">0 kWh</span>
+                </div>
+            </div>
+            <div class="mt-6 pt-6 border-t border-slate-100">
+                <div class="flex justify-between text-xs font-medium text-slate-600 mb-2">
+                    <span>Postęp okresu rozliczeniowego</span>
+                    <span id="progress-percentage" class="font-bold">0%</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-3.5 p-0.5 overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-slate-400 mt-1.5 font-mono">
+                    <span id="progress-start-label">start</span>
+                    <span id="progress-current-mark" class="text-slate-700 font-semibold">Aktualnie: --</span>
+                    <span id="progress-end-label">koniec</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Formularz -->
+            <div class="lg:col-span-6 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                    <h3 class="font-bold text-slate-800 flex items-center">
+                        <i class="fa-solid fa-sliders text-emerald-600 mr-2"></i> Parametry Odczytu (3 strefy G13)
+                    </h3>
+                    <button id="reset-btn" class="text-xs text-emerald-600 hover:text-emerald-800 font-medium transition">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> Dane z faktury
+                    </button>
+                </div>
+
+                <!-- Strefa 1 -->
+                <div class="bg-amber-50/50 p-3 rounded-xl border border-amber-100 space-y-2">
+                    <div class="text-xs font-bold text-amber-800 flex items-center">
+                        <i class="fa-solid fa-sun mr-1.5"></i> Szczyt przedpołudniowy
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Poprzedni [kWh]</label>
+                            <input type="number" step="0.1" id="prev-peak-am" value="14094.8"
+                                class="block w-full px-2 py-1.5 text-xs bg-white border border-slate-200 rounded-lg font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Bieżący [kWh]</label>
+                            <input type="number" step="0.1" id="curr-peak-am" value="14128.5"
+                                class="block w-full px-2 py-1.5 text-xs bg-white border-2 border-emerald-400 rounded-lg font-mono font-bold">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strefa 2 -->
+                <div class="bg-orange-50/50 p-3 rounded-xl border border-orange-100 space-y-2">
+                    <div class="text-xs font-bold text-orange-800 flex items-center">
+                        <i class="fa-solid fa-cloud-sun mr-1.5"></i> Szczyt popołudniowy
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Poprzedni [kWh]</label>
+                            <input type="number" step="0.1" id="prev-peak-pm" value="317.4"
+                                class="block w-full px-2 py-1.5 text-xs bg-white border border-slate-200 rounded-lg font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Bieżący [kWh]</label>
+                            <input type="number" step="0.1" id="curr-peak-pm" value="348.4"
+                                class="block w-full px-2 py-1.5 text-xs bg-white border-2 border-emerald-400 rounded-lg font-mono font-bold">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strefa 3 -->
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                    <div class="text-xs font-bold text-slate-700 flex items-center">
+                        <i class="fa-solid fa-moon mr-1.5"></i> Pozostałe godziny doby
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Poprzedni [kWh]</label>
+                            <input type="number" step="0.1" id="prev-offpeak" value="1646.1"
+                                class="block w-full px-2 py-1.5 text-xs bg-white border border-slate-200 rounded-lg font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Bieżący [kWh]</label>
+                            <input type="number" step="0.1" id="curr-offpeak" value="1749.2"
+                                class="block w-full px-2 py-1.5 text-xs bg-white border-2 border-emerald-400 rounded-lg font-mono font-bold">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PRZYCISK ZATWIERDZENIA -->
+                <button id="set-as-initial-btn" class="w-full py-2.5 px-4 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-sm font-semibold rounded-xl border border-emerald-300 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                    Zatwierdź bieżące odczyty jako początkowe nowego okresu
+                </button>
+                <p class="text-[11px] text-slate-400 -mt-2">Po zamknięciu okresu kliknij – wszystkie 3 strefy przeniosą się do „Poprzedni”.</p>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-600 mb-1" for="period-start-date">Początek okresu</label>
+                        <input type="date" id="period-start-date" value="2026-11-20"
+                            class="block w-full px-2 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-600 mb-1" for="reading-date">Data odczytu</label>
+                        <input type="date" id="reading-date" value="2026-12-04"
+                            class="block w-full px-2 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-600 mb-1" for="period-end-date">Koniec okresu</label>
+                        <input type="date" id="period-end-date" value="2026-12-04"
+                            class="block w-full px-2 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-emerald-500">
+                    </div>
+                </div>
+                <p class="text-[10px] text-slate-400 -mt-1">Faktura: 20.11.2026 → 04.12.2026. Prognoza liczy się tylko do daty „Koniec okresu”.</p>
+
+                <div class="pt-2 border-t border-slate-100">
+                    <button id="toggle-advanced" class="text-xs text-slate-500 hover:text-slate-700 font-medium flex items-center">
+                        <i class="fa-solid fa-gear mr-1.5"></i> Stawki G13 (sprzedaż + dystrybucja) <i class="fa-solid fa-chevron-down ml-1 text-[10px]" id="advanced-chevron"></i>
+                    </button>
+                </div>
+
+                <div id="advanced-settings" class="hidden space-y-3 pt-2 text-xs">
+                    <p class="text-[10px] text-slate-400 font-medium uppercase">Ceny netto sprzedaży [zł/kWh]</p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-slate-500">Szczyt AM</label>
+                            <input type="number" step="0.00001" id="price-sell-am" value="0.48700" class="w-full px-2 py-1 border rounded font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-500">Szczyt PM</label>
+                            <input type="number" step="0.00001" id="price-sell-pm" value="0.79500" class="w-full px-2 py-1 border rounded font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-500">Pozostałe</label>
+                            <input type="number" step="0.00001" id="price-sell-off" value="0.43500" class="w-full px-2 py-1 border rounded font-mono">
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-400 font-medium uppercase mt-2">Dystrybucja zmienna [zł/kWh]</p>
+                    <p class="text-[9px] text-slate-400 -mt-1">sieć + jakościowa (0,0332) + OZE (0,0073) + kogeneracyjna (0,0030)</p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-slate-500">Szczyt AM</label>
+                            <input type="number" step="0.00001" id="price-dist-am" value="0.26380" class="w-full px-2 py-1 border rounded font-mono" title="0.2203+0.0332+0.0073+0.0030">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-500">Szczyt PM</label>
+                            <input type="number" step="0.00001" id="price-dist-pm" value="0.43330" class="w-full px-2 py-1 border rounded font-mono" title="0.3898+0.0332+0.0073+0.0030">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-500">Pozostałe</label>
+                            <input type="number" step="0.00001" id="price-dist-off" value="0.08270" class="w-full px-2 py-1 border rounded font-mono" title="0.0392+0.0332+0.0073+0.0030">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 mt-2">
+                        <div>
+                            <label class="block text-[10px] text-slate-500">Opłaty stałe netto [zł]</label>
+                            <input type="number" step="0.01" id="fixed-fees" value="43.08" class="w-full px-2 py-1 border rounded font-mono"
+                                title="stała sprzedaży 8,50 + opłata mocowa 26,46 + składnik stały 8,12">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-500">VAT [%]</label>
+                            <input type="number" step="1" id="vat-rate" value="23" class="w-full px-2 py-1 border rounded font-mono">
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-400">
+                        Stałe z faktury: sprzedaż 8,50 + mocowa 26,46 + stały sieciowy 8,12 = <strong>43,08 zł</strong>.<br>
+                        Przy pełnym miesiącu opłata mocowa/stała może być inna (tu 1,1 mc).
+                    </p>
+                </div>
+            </div>
+
+            <!-- Analiza -->
+            <div class="lg:col-span-6 space-y-4">
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                    <h3 class="font-bold text-slate-800 text-sm flex items-center border-b border-slate-100 pb-3">
+                        <i class="fa-solid fa-chart-line text-emerald-600 mr-2"></i> Statystyki zużycia
+                    </h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                            <span class="text-[11px] font-medium text-slate-500 block">Minęło dni okresu</span>
+                            <div class="mt-1 flex items-baseline">
+                                <span id="days-passed" class="text-xl font-bold text-slate-800">14</span>
+                                <span class="text-xs text-slate-400 ml-1">/ <span id="total-days">14</span> dni</span>
+                            </div>
+                            <span id="days-percent" class="text-[10px] text-slate-400 block mt-0.5">100%</span>
+                        </div>
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                            <span class="text-[11px] font-medium text-slate-500 block">Zużyto dotychczas</span>
+                            <div class="mt-1 flex items-baseline">
+                                <span id="used-so-far" class="text-xl font-bold text-emerald-700">168</span>
+                                <span class="text-xs text-slate-400 ml-1">kWh</span>
+                            </div>
+                            <span id="daily-kwh" class="text-[10px] text-slate-400 block mt-0.5">≈ 12 kWh/dzień</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between items-center bg-amber-50 px-3 py-2 rounded-lg">
+                            <span class="text-amber-800 font-medium">Szczyt przedpołudniowy</span>
+                            <span id="zone-am" class="font-mono font-bold text-amber-900">34,0 kWh</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-orange-50 px-3 py-2 rounded-lg">
+                            <span class="text-orange-800 font-medium">Szczyt popołudniowy</span>
+                            <span id="zone-pm" class="font-mono font-bold text-orange-900">31,0 kWh</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-100 px-3 py-2 rounded-lg">
+                            <span class="text-slate-700 font-medium">Pozostałe godziny</span>
+                            <span id="zone-off" class="font-mono font-bold text-slate-800">103,0 kWh</span>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-slate-100 pt-3 space-y-2 text-xs">
+                        <div class="flex justify-between items-center text-slate-600">
+                            <span>Pozostałe dni do końca okresu:</span>
+                            <span id="days-remaining" class="font-bold text-slate-800">0 dni</span>
+                        </div>
+                        <div class="flex justify-between items-center text-slate-600">
+                            <span>Przewidywane dodatkowe zużycie:</span>
+                            <span id="predicted-extra" class="font-bold text-slate-800">0 kWh</span>
+                        </div>
+                        <div class="flex justify-between items-center text-slate-800 font-semibold pt-2 border-t border-dashed border-slate-200 text-sm">
+                            <span>Łączne prognozowane zużycie:</span>
+                            <span id="total-predicted" class="text-emerald-700 font-bold">168 kWh</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+                    <h3 class="font-bold text-slate-800 text-sm flex items-center border-b border-slate-100 pb-2">
+                        <i class="fa-solid fa-receipt text-emerald-600 mr-2"></i> Szacunkowe koszty (jak na fakturze)
+                    </h3>
+                    <div class="space-y-1.5 text-xs">
+                        <div class="flex justify-between text-slate-600"><span>Sprzedaż energii (zmienna + stała)</span><span id="cost-sell" class="font-mono">94,52 zł</span></div>
+                        <div class="flex justify-between text-slate-600"><span>Dystrybucja (zmienna + stała)</span><span id="cost-dist" class="font-mono">65,50 zł</span></div>
+                        <div class="flex justify-between text-slate-800 font-semibold pt-1 border-t border-slate-100"><span>Razem netto</span><span id="cost-netto" class="font-mono">160,02 zł</span></div>
+                        <div class="flex justify-between text-slate-600"><span>VAT 23%</span><span id="cost-vat" class="font-mono">36,82 zł</span></div>
+                        <div class="flex justify-between text-emerald-700 font-bold text-sm pt-1 border-t border-emerald-100"><span>Do zapłaty brutto</span><span id="cost-brutto" class="font-mono">196,84 zł</span></div>
+                    </div>
+                    <p class="text-[10px] text-slate-400 pt-1">Średnia cena: <span id="avg-price">1,17</span> zł/kWh (brutto / kWh)</p>
+                </div>
+
+                <div class="bg-amber-50/60 border border-amber-200/80 rounded-2xl p-4 text-xs text-amber-900 space-y-2">
+                    <div class="flex items-center font-bold text-amber-950">
+                        <i class="fa-solid fa-circle-info mr-1.5 text-amber-600"></i> Porównanie z poprzednim okresem
+                    </div>
+                    <p class="leading-relaxed" id="comparison-text">
+                        W analogicznym okresie roku poprzedniego zużycie wyniosło <strong>61 kWh</strong>. Aktualne jest wyraźnie wyższe.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 text-xs text-slate-600">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="flex items-start space-x-3">
+                    <div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg"><i class="fa-solid fa-house-chimney text-lg"></i></div>
+                    <div>
+                        <span class="font-bold text-slate-800 block">Punkt poboru</span>
+                        <span>UL. DRZYMAŁY BOCZNA 6/2/6, 44-120 PYSKOWICE</span><br>
+                        <span class="text-[11px] text-slate-400">Nr PPE 590322400400042610 • G13 • 5,7 kW</span>
+                    </div>
+                </div>
+                <div class="flex items-start space-x-3">
+                    <div class="p-2 bg-indigo-50 text-indigo-600 rounded-lg"><i class="fa-solid fa-calendar-days text-lg"></i></div>
+                    <div>
+                        <span class="font-bold text-slate-800 block">Okres z faktury (skorygowany)</span>
+                        <span><strong class="text-slate-800">20.11.2026 – 04.12.2026</strong></span><br>
+                        <span class="text-[11px] text-slate-400">Obrót Gliwice • Lokal mieszkalny</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="max-w-4xl mx-auto px-4 mt-8 text-center text-xs text-slate-400">
+        Kalkulator na podstawie faktury Tauron. Stawki i opłaty stałe mogą się zmieniać – weryfikuj aktualną fakturę.
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const prevPeakAm = document.getElementById('prev-peak-am');
+            const currPeakAm = document.getElementById('curr-peak-am');
+            const prevPeakPm = document.getElementById('prev-peak-pm');
+            const currPeakPm = document.getElementById('curr-peak-pm');
+            const prevOffpeak = document.getElementById('prev-offpeak');
+            const currOffpeak = document.getElementById('curr-offpeak');
+            const readingDateInput = document.getElementById('reading-date');
+            const periodStartDateInput = document.getElementById('period-start-date');
+            const periodEndDateInput = document.getElementById('period-end-date');
+            const priceSellAm = document.getElementById('price-sell-am');
+            const priceSellPm = document.getElementById('price-sell-pm');
+            const priceSellOff = document.getElementById('price-sell-off');
+            const priceDistAm = document.getElementById('price-dist-am');
+            const priceDistPm = document.getElementById('price-dist-pm');
+            const priceDistOff = document.getElementById('price-dist-off');
+            const fixedFeesInput = document.getElementById('fixed-fees');
+            const vatRateInput = document.getElementById('vat-rate');
+
+            const resetBtn = document.getElementById('reset-btn');
+            const setAsInitialBtn = document.getElementById('set-as-initial-btn');
+            const toggleAdvancedBtn = document.getElementById('toggle-advanced');
+            const advancedSettings = document.getElementById('advanced-settings');
+            const advancedChevron = document.getElementById('advanced-chevron');
+
+            const els = {
+                statusBadge: document.getElementById('status-badge'),
+                statusTitle: document.getElementById('status-title'),
+                statusDescription: document.getElementById('status-description'),
+                statusAmount: document.getElementById('status-amount'),
+                statusKwh: document.getElementById('status-kwh'),
+                statusCard: document.getElementById('status-card'),
+                progressBar: document.getElementById('progress-bar'),
+                progressPercentage: document.getElementById('progress-percentage'),
+                progressCurrentMark: document.getElementById('progress-current-mark'),
+                progressStartLabel: document.getElementById('progress-start-label'),
+                progressEndLabel: document.getElementById('progress-end-label'),
+                daysPassed: document.getElementById('days-passed'),
+                totalDays: document.getElementById('total-days'),
+                daysPercent: document.getElementById('days-percent'),
+                usedSoFar: document.getElementById('used-so-far'),
+                dailyKwh: document.getElementById('daily-kwh'),
+                zoneAm: document.getElementById('zone-am'),
+                zonePm: document.getElementById('zone-pm'),
+                zoneOff: document.getElementById('zone-off'),
+                daysRemaining: document.getElementById('days-remaining'),
+                predictedExtra: document.getElementById('predicted-extra'),
+                totalPredicted: document.getElementById('total-predicted'),
+                costSell: document.getElementById('cost-sell'),
+                costDist: document.getElementById('cost-dist'),
+                costNetto: document.getElementById('cost-netto'),
+                costVat: document.getElementById('cost-vat'),
+                costBrutto: document.getElementById('cost-brutto'),
+                avgPrice: document.getElementById('avg-price'),
+                comparisonText: document.getElementById('comparison-text')
+            };
+
+            toggleAdvancedBtn.addEventListener('click', () => {
+                advancedSettings.classList.toggle('hidden');
+                advancedChevron.classList.toggle('rotate-180');
+            });
+
+            resetBtn.addEventListener('click', () => {
+                prevPeakAm.value = "14094.8"; currPeakAm.value = "14128.5";
+                prevPeakPm.value = "317.4"; currPeakPm.value = "348.4";
+                prevOffpeak.value = "1646.1"; currOffpeak.value = "1749.2";
+                periodStartDateInput.value = "2026-11-20";
+                readingDateInput.value = "2026-12-04";
+                periodEndDateInput.value = "2026-12-04";
+                priceSellAm.value = "0.48700"; priceSellPm.value = "0.79500"; priceSellOff.value = "0.43500";
+                priceDistAm.value = "0.26380"; priceDistPm.value = "0.43330"; priceDistOff.value = "0.08270";
+                fixedFeesInput.value = "43.08"; vatRateInput.value = "23";
+                calculate();
+            });
+
+            setAsInitialBtn.addEventListener('click', () => {
+                prevPeakAm.value = currPeakAm.value;
+                prevPeakPm.value = currPeakPm.value;
+                prevOffpeak.value = currOffpeak.value;
+                periodStartDateInput.value = readingDateInput.value;
+                // Nowy okres – domyślnie ~miesiąc od daty odczytu
+                const start = new Date(readingDateInput.value);
+                const end = new Date(start);
+                end.setMonth(end.getMonth() + 1);
+                end.setDate(end.getDate() - 1);
+                periodEndDateInput.value = end.toISOString().slice(0, 10);
+                const today = new Date().toISOString().slice(0, 10);
+                readingDateInput.value = today;
+                calculate();
+                setAsInitialBtn.innerHTML = '<i class="fa-solid fa-check"></i> Zatwierdzono! Wpisz nowe odczyty';
+                setAsInitialBtn.classList.remove('bg-emerald-100', 'hover:bg-emerald-200', 'text-emerald-800', 'border-emerald-300');
+                setAsInitialBtn.classList.add('bg-green-200', 'text-green-900', 'border-green-400');
+                setTimeout(() => {
+                    setAsInitialBtn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i> Zatwierdź bieżące odczyty jako początkowe nowego okresu';
+                    setAsInitialBtn.classList.remove('bg-green-200', 'text-green-900', 'border-green-400');
+                    setAsInitialBtn.classList.add('bg-emerald-100', 'hover:bg-emerald-200', 'text-emerald-800', 'border-emerald-300');
+                }, 2500);
+            });
+
+            [prevPeakAm, currPeakAm, prevPeakPm, currPeakPm, prevOffpeak, currOffpeak,
+             readingDateInput, periodStartDateInput, periodEndDateInput,
+             priceSellAm, priceSellPm, priceSellOff,
+             priceDistAm, priceDistPm, priceDistOff, fixedFeesInput, vatRateInput].forEach(el => {
+                el.addEventListener('input', calculate);
+            });
+
+            function formatPL(num, decimals = 2) {
+                return num.toFixed(decimals).replace('.', ',');
+            }
+
+            function calculate() {
+                const am = Math.max(0, (parseFloat(currPeakAm.value) || 0) - (parseFloat(prevPeakAm.value) || 0));
+                const pm = Math.max(0, (parseFloat(currPeakPm.value) || 0) - (parseFloat(prevPeakPm.value) || 0));
+                const off = Math.max(0, (parseFloat(currOffpeak.value) || 0) - (parseFloat(prevOffpeak.value) || 0));
+                const usedSoFar = am + pm + off;
+
+                const readingDate = new Date(readingDateInput.value);
+                const periodStart = new Date(periodStartDateInput.value);
+                const periodEnd = new Date(periodEndDateInput.value);
+                if (isNaN(readingDate.getTime()) || isNaN(periodStart.getTime()) || isNaN(periodEnd.getTime())) return;
+
+                // Liczba dni w całym okresie rozliczeniowym
+                const totalDays = Math.max(1, Math.round((periodEnd - periodStart) / (1000 * 60 * 60 * 24)));
+                let daysPassed = Math.round((readingDate - periodStart) / (1000 * 60 * 60 * 24));
+                if (daysPassed < 1) daysPassed = 1;
+                if (daysPassed > totalDays) daysPassed = totalDays;
+                const daysRemaining = Math.max(0, totalDays - daysPassed);
+
+                const daily = usedSoFar / daysPassed;
+
+                // Ekstrapolacja proporcjonalna do końca OKRESU (nie miesiąca kalendarzowego)
+                const ratioExtra = daysRemaining > 0 && daysPassed > 0 ? (daysRemaining / daysPassed) : 0;
+                const predAm = am * (1 + ratioExtra);
+                const predPm = pm * (1 + ratioExtra);
+                const predOff = off * (1 + ratioExtra);
+                const totalPredicted = predAm + predPm + predOff;
+                const predictedExtra = totalPredicted - usedSoFar;
+
+                // === KOSZTY – dokładnie jak na fakturze ===
+                const sellAm = parseFloat(priceSellAm.value) || 0;
+                const sellPm = parseFloat(priceSellPm.value) || 0;
+                const sellOff = parseFloat(priceSellOff.value) || 0;
+                const distAm = parseFloat(priceDistAm.value) || 0;
+                const distPm = parseFloat(priceDistPm.value) || 0;
+                const distOff = parseFloat(priceDistOff.value) || 0;
+                const fixedTotal = parseFloat(fixedFeesInput.value) || 0; // 8.50 + 26.46 + 8.12 = 43.08
+                const vatPct = (parseFloat(vatRateInput.value) || 23) / 100;
+
+                // Stała sprzedaży = 8.50 (z fixed)
+                // Dla uproszczenia: fixed = wszystkie opłaty stałe (sprzedaż + dystrybucja)
+                // Sprzedaż zmienna:
+                const costSellVar = predAm * sellAm + predPm * sellPm + predOff * sellOff;
+                // Dystrybucja zmienna:
+                const costDistVar = predAm * distAm + predPm * distPm + predOff * distOff;
+
+                // Na fakturze: sprzedaż = zmienna + 8.50, dystrybucja = zmienna + 26.46 + 8.12
+                // Dzielimy fixed proporcjonalnie jak na fakturze: 8.50 / 43.08 ≈ 19.7% do sprzedaży
+                const fixedSell = 8.50; // stała część sprzedaży (z faktury)
+                const fixedDist = fixedTotal - fixedSell; // reszta do dystrybucji
+
+                const costSell = costSellVar + fixedSell;
+                const costDist = costDistVar + fixedDist;
+                const costNetto = costSell + costDist;
+                const costVat = costNetto * vatPct;
+                const costBrutto = costNetto + costVat;
+                const avgPrice = totalPredicted > 0 ? costBrutto / totalPredicted : 0;
+
+                // UI
+                els.daysPassed.textContent = daysPassed;
+                els.totalDays.textContent = totalDays;
+                els.daysPercent.textContent = `${((daysPassed / totalDays) * 100).toFixed(1)}% okresu`;
+                els.usedSoFar.textContent = Math.round(usedSoFar * 10) / 10;
+                els.dailyKwh.textContent = `≈ ${formatPL(daily, 1)} kWh/dzień`;
+                els.zoneAm.textContent = `${formatPL(am, 1)} kWh`;
+                els.zonePm.textContent = `${formatPL(pm, 1)} kWh`;
+                els.zoneOff.textContent = `${formatPL(off, 1)} kWh`;
+                els.daysRemaining.textContent = `${daysRemaining} dni`;
+                els.predictedExtra.textContent = `${formatPL(predictedExtra, 1)} kWh`;
+                els.totalPredicted.textContent = `${formatPL(totalPredicted, 1)} kWh`;
+
+                const progressPct = Math.min(100, (daysPassed / totalDays) * 100);
+                els.progressBar.style.width = `${progressPct}%`;
+                els.progressPercentage.textContent = `${progressPct.toFixed(0)}%`;
+                els.progressCurrentMark.textContent = `Dzień ${daysPassed} / ${totalDays}`;
+                els.progressStartLabel.textContent = periodStart.toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' });
+                els.progressEndLabel.textContent = periodEnd.toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' });
+
+                els.costSell.textContent = `${formatPL(costSell)} zł`;
+                els.costDist.textContent = `${formatPL(costDist)} zł`;
+                els.costNetto.textContent = `${formatPL(costNetto)} zł`;
+                els.costVat.textContent = `${formatPL(costVat)} zł`;
+                els.costBrutto.textContent = `${formatPL(costBrutto)} zł`;
+                els.avgPrice.textContent = formatPL(avgPrice, 2);
+
+                els.statusAmount.textContent = `${formatPL(costBrutto)} zł`;
+                els.statusKwh.textContent = `${formatPL(totalPredicted, 0)} kWh`;
+
+                const prevYear = 61;
+                const ratio = totalPredicted / prevYear;
+                if (ratio > 1.5) {
+                    els.comparisonText.innerHTML = `W analogicznym okresie roku poprzedniego zużycie wyniosło <strong>61 kWh</strong>. Aktualne prognozowane (<strong>${formatPL(totalPredicted, 0)} kWh</strong>) jest ok. <strong>${Math.round((ratio-1)*100)}%</strong> wyższe.`;
+                } else if (ratio < 0.8) {
+                    els.comparisonText.innerHTML = `W analogicznym okresie roku poprzedniego zużycie wyniosło <strong>61 kWh</strong>. Aktualne jest wyraźnie niższe.`;
+                } else {
+                    els.comparisonText.innerHTML = `W analogicznym okresie roku poprzedniego zużycie wyniosło <strong>61 kWh</strong>. Aktualne jest na podobnym lub nieco wyższym poziomie.`;
+                }
+
+                if (daysRemaining === 0) {
+                    els.statusBadge.className = 'px-3 py-1 text-xs font-bold rounded-full bg-slate-100 text-slate-800 border border-slate-200';
+                    els.statusBadge.textContent = 'Okres zamknięty';
+                    els.statusTitle.textContent = `Rachunek: ${formatPL(costBrutto)} zł`;
+                    els.statusTitle.className = 'text-2xl sm:text-3xl font-extrabold mt-2 tracking-tight text-slate-800';
+                    els.statusDescription.textContent = `Zużycie: ${formatPL(usedSoFar, 0)} kWh (AM ${formatPL(am,0)} + PM ${formatPL(pm,0)} + off ${formatPL(off,0)}). Zgodne z fakturą.`;
+                    els.statusCard.className = 'bg-white rounded-2xl p-6 shadow-sm border border-slate-200 transition-all duration-300';
+                    els.statusAmount.className = 'text-3xl font-black text-slate-700 mt-0.5';
+                } else {
+                    els.statusBadge.className = 'px-3 py-1 text-xs font-bold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+                    els.statusBadge.textContent = 'Prognoza';
+                    els.statusTitle.textContent = `Szacowany rachunek: ${formatPL(costBrutto)} zł`;
+                    els.statusTitle.className = 'text-2xl sm:text-3xl font-extrabold mt-2 tracking-tight text-emerald-700';
+                    els.statusDescription.textContent = `Przy tempie ~${formatPL(daily,1)} kWh/dzień do końca okresu zużyjesz ok. ${formatPL(totalPredicted,0)} kWh.`;
+                    els.statusCard.className = 'bg-emerald-50/30 rounded-2xl p-6 shadow-sm border-2 border-emerald-200 transition-all duration-300';
+                    els.statusAmount.className = 'text-3xl font-black text-emerald-600 mt-0.5';
+                }
+            }
+
+            calculate();
+        });
+    </script>
+</body>
+</html>
