@@ -1,14 +1,14 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getDatabase, ref, onValue, set, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 const firebaseConfig = {
-    apiKey: "AIzaSy...",
+    apiKey: "AIzaSyBEtK6o8FZp77jirfXeHM-pnVtsMATr3-g",
     authDomain: "monopoly-go-c374f.firebaseapp.com",
     databaseURL: "https://monopoly-go-c374f-default-rtdb.europe-west1.firebasedatabase.app",
     projectId: "monopoly-go-c374f",
-    storageBucket: "monopoly-go-c374f.appspot.com",
-    messagingSenderId: "123456789",
-    appId: "1:123456789:web:abcdef"
+    storageBucket: "monopoly-go-c374f.firebasestorage.app",
+    messagingSenderId: "742516847762",
+    appId: "1:742516847762:web:63310d925413276fe1624b"
 };
 
 const MEDIA = { prad: { jednostka: "kWh" }, gaz: { jednostka: "m³" }, woda: { jednostka: "m³" } };
@@ -275,6 +275,31 @@ function calcWoda() {
     }
 }
 
+// ========== WCZYTYWANIE Z FIREBASE PRZY STARCIE ==========
+async function loadFromFirebase(key) {
+    if (!firebaseReady || !db) return;
+    try {
+        const snapshot = await get(ref(db, "kalkulator_media/" + key));
+        const data = snapshot.val();
+        if (!data) return;
+        if (key === "prad") {
+            if (data.odczyt !== undefined) document.getElementById("curr-peak-am-prad").value = data.odczyt;
+            if (data.poprzedni !== undefined) document.getElementById("prev-peak-am-prad").value = data.poprzedni;
+            if (data.stawka !== undefined) document.getElementById("price-sell-am-prad").value = data.stawka;
+        } else if (key === "gaz") {
+            if (data.odczyt !== undefined) document.getElementById("current-meter-gaz").value = data.odczyt;
+            if (data.poprzedni !== undefined) document.getElementById("initial-meter-gaz").value = data.poprzedni;
+            if (data.stawka !== undefined) document.getElementById("price-fuel-gaz").value = data.stawka;
+        } else {
+            if (data.odczyt !== undefined) document.getElementById("current-meter-woda").value = data.odczyt;
+            if (data.poprzedni !== undefined) document.getElementById("initial-meter-woda").value = data.poprzedni;
+            if (data.stawka !== undefined) document.getElementById("price-per-m3-woda").value = data.stawka;
+        }
+    } catch (e) {
+        console.error("Błąd wczytywania " + key + " z Firebase:", e);
+    }
+}
+
 // ========== FIREBASE ==========
 async function saveReading(key) {
     if (!firebaseReady || !db) { setSync("error", "Firebase nie jest gotowy"); return; }
@@ -344,8 +369,11 @@ allInputs.forEach(function (el) {
 });
 
 // ========== START ==========
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", async function () {
     showTab("prad");
+    await loadFromFirebase("prad");
+    await loadFromFirebase("gaz");
+    await loadFromFirebase("woda");
     calcPrad(); calcGaz(); calcWoda();
     if (firebaseReady) {
         listenFirebase("prad"); listenFirebase("gaz"); listenFirebase("woda");
