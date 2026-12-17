@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator mediów</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="app-header">
+        <h1>Kalkulator mediów</h1>
+        <p class="subtitle">Prąd • Gaz • Woda</p>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Wybór mediów">
+        <button class="tab active" role="tab" aria-selected="true" data-tab="prad">
+            <span class="tab-icon">⚡</span> Prąd
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="gaz">
+            <span class="tab-icon">🔥</span> Gaz
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="woda">
+            <span class="tab-icon">💧</span> Woda
+        </button>
+    </nav>
+
+    <main class="container">
+        <!-- Panel: Prąd -->
+        <section id="panel-prad" class="tab-panel active" data-panel="prad">
+            <div class="field-row">
+                <label>Bieżący odczyt <span class="unit">kWh</span></label>
+                <input type="number" step="0.01" id="prad-odczyt" placeholder="0">
+            </div>
+            <div class="field-row">
+                <label>Poprzedni odczyt <span class="unit">kWh</span></label>
+                <input type="number" step="0.01" id="prad-poprzedni" placeholder="0">
+            </div>
+            <div class="field-row">
+                <label>Cena za jednostkę <span class="unit">zł/kWh</span></label>
+                <input type="number" step="0.0001" id="prad-stawka" placeholder="0.0000">
+            </div>
+            <button class="btn-confirm" id="btn-prad">
+                <span class="btn-icon">💾</span> Zatwierdź odczyt prądu
+            </button>
+            <div class="result" id="result-prad">
+                <div class="result-line"><span class="label">Zużycie:</span> <span class="value" id="prad-zuzycie">–</span> <span class="unit">kWh</span></div>
+                <div class="result-line"><span class="label">Koszt:</span> <span class="value" id="prad-koszt">–</span> <span class="unit">zł</span></div>
+            </div>
+        </section>
+
+        <!-- Panel: Gaz -->
+        <section id="panel-gaz" class="tab-panel" data-panel="gaz">
+            <div class="field-row">
+                <label>Bieżący odczyt <span class="unit">m³</span></label>
+                <input type="number" step="0.01" id="gaz-odczyt" placeholder="0">
+            </div>
+            <div class="field-row">
+                <label>Poprzedni odczyt <span class="unit">m³</span></label>
+                <input type="number" step="0.01" id="gaz-poprzedni" placeholder="0">
+            </div>
+            <div class="field-row">
+                <label>Cena za jednostkę <span class="unit">zł/m³</span></label>
+                <input type="number" step="0.0001" id="gaz-stawka" placeholder="0.0000">
+            </div>
+            <button class="btn-confirm" id="btn-gaz">
+                <span class="btn-icon">💾</span> Zatwierdź odczyt gazu
+            </button>
+            <div class="result" id="result-gaz">
+                <div class="result-line"><span class="label">Zużycie:</span> <span class="value" id="gaz-zuzycie">–</span> <span class="unit">m³</span></div>
+                <div class="result-line"><span class="label">Koszt:</span> <span class="value" id="gaz-koszt">–</span> <span class="unit">zł</span></div>
+            </div>
+        </section>
+
+        <!-- Panel: Woda -->
+        <section id="panel-woda" class="tab-panel" data-panel="woda">
+            <div class="field-row">
+                <label>Bieżący odczyt <span class="unit">m³</span></label>
+                <input type="number" step="0.001" id="woda-odczyt" placeholder="0">
+            </div>
+            <div class="field-row">
+                <label>Poprzedni odczyt <span class="unit">m³</span></label>
+                <input type="number" step="0.001" id="woda-poprzedni" placeholder="0">
+            </div>
+            <div class="field-row">
+                <label>Cena za jednostkę <span class="unit">zł/m³</span></label>
+                <input type="number" step="0.0001" id="woda-stawka" placeholder="0.0000">
+            </div>
+            <button class="btn-confirm" id="btn-woda">
+                <span class="btn-icon">💾</span> Zatwierdź odczyt wody
+            </button>
+            <div class="result" id="result-woda">
+                <div class="result-line"><span class="label">Zużycie:</span> <span class="value" id="woda-zuzycie">–</span> <span class="unit">m³</span></div>
+                <div class="result-line"><span class="label">Koszt:</span> <span class="value" id="woda-koszt">–</span> <span class="unit">zł</span></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <div class="sync-status" id="sync-status">
+            <span class="sync-dot" id="sync-dot"></span>
+            <span id="sync-text">Łączenie z Firebase…</span>
+        </div>
+    </footer>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
