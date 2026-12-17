@@ -4,94 +4,357 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kalkulator mediów</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-    <header class="app-header">
-        <h1>Kalkulator mediów</h1>
-        <p class="subtitle">Prąd • Gaz • Woda</p>
+<body class="min-h-screen text-slate-800 pb-12">
+
+    <header class="bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 text-white shadow-md">
+        <div class="max-w-4xl mx-auto px-4 py-6 sm:px-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="p-2.5 bg-white/10 backdrop-blur rounded-xl">
+                        <i class="fa-solid fa-bolt text-2xl text-emerald-200"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold tracking-tight sm:text-2xl">Kalkulator mediów</h1>
+                        <p class="text-xs sm:text-sm text-emerald-100 font-light">Prąd • Gaz • Woda — jedna aplikacja</p>
+                    </div>
+                </div>
+            </div>
+        </div>
     </header>
 
     <nav class="tabs" role="tablist" aria-label="Wybór mediów">
-        <button class="tab active" role="tab" aria-selected="true" data-tab="prad">
-            <span class="tab-icon">⚡</span> Prąd
-        </button>
-        <button class="tab" role="tab" aria-selected="false" data-tab="gaz">
-            <span class="tab-icon">🔥</span> Gaz
-        </button>
-        <button class="tab" role="tab" aria-selected="false" data-tab="woda">
-            <span class="tab-icon">💧</span> Woda
-        </button>
+        <button class="tab active" role="tab" aria-selected="true" data-tab="prad"><span class="tab-icon">⚡</span> Prąd</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="gaz"><span class="tab-icon">🔥</span> Gaz</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="woda"><span class="tab-icon">💧</span> Woda</button>
     </nav>
 
     <main class="container">
-        <!-- Panel: Prąd -->
         <section id="panel-prad" class="tab-panel active" data-panel="prad">
-            <div class="field-row">
-                <label>Bieżący odczyt <span class="unit">kWh</span></label>
-                <input type="number" step="0.01" id="prad-odczyt" placeholder="0">
-            </div>
-            <div class="field-row">
-                <label>Poprzedni odczyt <span class="unit">kWh</span></label>
-                <input type="number" step="0.01" id="prad-poprzedni" placeholder="0">
-            </div>
-            <div class="field-row">
-                <label>Cena za jednostkę <span class="unit">zł/kWh</span></label>
-                <input type="number" step="0.0001" id="prad-stawka" placeholder="0.0000">
-            </div>
-            <button class="btn-confirm" id="btn-prad">
-                <span class="btn-icon">💾</span> Zatwierdź odczyt prądu
-            </button>
-            <div class="result" id="result-prad">
-                <div class="result-line"><span class="label">Zużycie:</span> <span class="value" id="prad-zuzycie">–</span> <span class="unit">kWh</span></div>
-                <div class="result-line"><span class="label">Koszt:</span> <span class="value" id="prad-koszt">–</span> <span class="unit">zł</span></div>
+            <div class="max-w-4xl mx-auto px-4 mt-6 sm:px-6 space-y-6">
+                <div id="status-card-prad" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 transition-all duration-300">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <span id="status-badge-prad" class="px-3 py-1 text-xs font-semibold rounded-full uppercase tracking-wider">Obliczanie...</span>
+                                <span class="text-xs text-slate-500">Prognoza na koniec okresu rozliczeniowego</span>
+                            </div>
+                            <h2 id="status-title-prad" class="text-3xl font-extrabold mt-2 tracking-tight">--</h2>
+                            <p id="status-description-prad" class="text-sm text-slate-600 mt-1">Przetwarzanie wprowadzonych danych...</p>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 min-w-[220px] text-right">
+                            <span class="text-xs font-medium text-slate-400 block uppercase">Szacowany rachunek brutto</span>
+                            <div id="status-amount-prad" class="text-3xl font-black text-slate-700 mt-0.5">0,00 zł</div>
+                            <span id="status-kwh-prad" class="text-xs text-slate-500 mt-1 block">0 kWh</span>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-6 border-t border-slate-100">
+                        <div class="flex justify-between text-xs font-medium text-slate-600 mb-2">
+                            <span>Postęp okresu rozliczeniowego</span>
+                            <span id="progress-percentage-prad" class="font-bold">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-3.5 p-0.5 overflow-hidden">
+                            <div id="progress-bar-prad" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1.5 font-mono">
+                            <span id="progress-start-label-prad">start</span>
+                            <span id="progress-current-mark-prad" class="text-slate-700 font-semibold">Aktualnie: --</span>
+                            <span id="progress-end-label-prad">koniec</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-6 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                            <h3 class="font-bold text-slate-800 flex items-center"><i class="fa-solid fa-sliders text-emerald-600 mr-2"></i> Parametry Odczytu (3 strefy G13)</h3>
+                            <button id="reset-btn-prad" class="text-xs text-emerald-600 hover:text-emerald-800 font-medium transition"><i class="fa-solid fa-rotate-left mr-1"></i> Dane z faktury</button>
+                        </div>
+                        <div class="bg-amber-50/50 p-3 rounded-xl border border-amber-100 space-y-2">
+                            <div class="text-xs font-bold text-amber-800 flex items-center"><i class="fa-solid fa-sun mr-1.5"></i> Szczyt przedpołudniowy</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div><label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Poprzedni [kWh]</label><input type="number" step="0.1" id="prev-peak-am-prad" value="14094.8" class="block w-full px-2 py-1.5 text-xs bg-white border border-slate-200 rounded-lg font-mono"></div>
+                                <div><label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Bieżący [kWh]</label><input type="number" step="0.1" id="curr-peak-am-prad" value="14128.5" class="block w-full px-2 py-1.5 text-xs bg-white border-2 border-emerald-400 rounded-lg font-mono font-bold"></div>
+                            </div>
+                        </div>
+                        <div class="bg-orange-50/50 p-3 rounded-xl border border-orange-100 space-y-2">
+                            <div class="text-xs font-bold text-orange-800 flex items-center"><i class="fa-solid fa-cloud-sun mr-1.5"></i> Szczyt popołudniowy</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div><label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Poprzedni [kWh]</label><input type="number" step="0.1" id="prev-peak-pm-prad" value="317.4" class="block w-full px-2 py-1.5 text-xs bg-white border border-slate-200 rounded-lg font-mono"></div>
+                                <div><label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Bieżący [kWh]</label><input type="number" step="0.1" id="curr-peak-pm-prad" value="348.4" class="block w-full px-2 py-1.5 text-xs bg-white border-2 border-emerald-400 rounded-lg font-mono font-bold"></div>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                            <div class="text-xs font-bold text-slate-700 flex items-center"><i class="fa-solid fa-moon mr-1.5"></i> Pozostałe godziny doby</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div><label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Poprzedni [kWh]</label><input type="number" step="0.1" id="prev-offpeak-prad" value="1646.1" class="block w-full px-2 py-1.5 text-xs bg-white border border-slate-200 rounded-lg font-mono"></div>
+                                <div><label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Bieżący [kWh]</label><input type="number" step="0.1" id="curr-offpeak-prad" value="1749.2" class="block w-full px-2 py-1.5 text-xs bg-white border-2 border-emerald-400 rounded-lg font-mono font-bold"></div>
+                            </div>
+                        </div>
+                        <button id="set-as-initial-btn-prad" class="w-full py-2.5 px-4 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-sm font-semibold rounded-xl border border-emerald-300 transition flex items-center justify-center gap-2"><i class="fa-solid fa-arrow-right-to-bracket"></i> Zatwierdź bieżące odczyty jako początkowe nowego okresu</button>
+                        <p class="text-[11px] text-slate-400 -mt-2">Po zamknięciu okresu kliknij – wszystkie 3 strefy przeniosą się do „Poprzedni”.</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div><label class="block text-[10px] font-semibold text-slate-600 mb-1">Początek okresu</label><input type="date" id="period-start-date-prad" value="2026-11-20" class="block w-full px-2 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-emerald-500"></div>
+                            <div><label class="block text-[10px] font-semibold text-slate-600 mb-1">Data odczytu</label><input type="date" id="reading-date-prad" value="2026-12-04" class="block w-full px-2 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-emerald-500"></div>
+                            <div><label class="block text-[10px] font-semibold text-slate-600 mb-1">Koniec okresu</label><input type="date" id="period-end-date-prad" value="2026-12-04" class="block w-full px-2 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-emerald-500"></div>
+                        </div>
+                        <p class="text-[10px] text-slate-400 -mt-1">Faktura: 20.11.2026 → 04.12.2026. Prognoza liczy się tylko do daty „Koniec okresu”.</p>
+                        <div class="pt-2 border-t border-slate-100">
+                            <button id="toggle-advanced-prad" class="text-xs text-slate-500 hover:text-slate-700 font-medium flex items-center"><i class="fa-solid fa-gear mr-1.5"></i> Stawki G13 (sprzedaż + dystrybucja) <i class="fa-solid fa-chevron-down ml-1 text-[10px]" id="advanced-chevron-prad"></i></button>
+                        </div>
+                        <div id="advanced-settings-prad" class="hidden space-y-3 pt-2 text-xs">
+                            <p class="text-[10px] text-slate-400 font-medium uppercase">Ceny netto sprzedaży [zł/kWh]</p>
+                            <div class="grid grid-cols-3 gap-2">
+                                <div><label class="block text-[10px] text-slate-500">Szczyt AM</label><input type="number" step="0.00001" id="price-sell-am-prad" value="0.48700" class="w-full px-2 py-1 border rounded font-mono"></div>
+                                <div><label class="block text-[10px] text-slate-500">Szczyt PM</label><input type="number" step="0.00001" id="price-sell-pm-prad" value="0.79500" class="w-full px-2 py-1 border rounded font-mono"></div>
+                                <div><label class="block text-[10px] text-slate-500">Pozostałe</label><input type="number" step="0.00001" id="price-sell-off-prad" value="0.43500" class="w-full px-2 py-1 border rounded font-mono"></div>
+                            </div>
+                            <p class="text-[10px] text-slate-400 font-medium uppercase mt-2">Dystrybucja zmienna [zł/kWh]</p>
+                            <p class="text-[9px] text-slate-400 -mt-1">sieć + jakościowa (0,0332) + OZE (0,0073) + kogeneracyjna (0,0030)</p>
+                            <div class="grid grid-cols-3 gap-2">
+                                <div><label class="block text-[10px] text-slate-500">Szczyt AM</label><input type="number" step="0.00001" id="price-dist-am-prad" value="0.26380" class="w-full px-2 py-1 border rounded font-mono"></div>
+                                <div><label class="block text-[10px] text-slate-500">Szczyt PM</label><input type="number" step="0.00001" id="price-dist-pm-prad" value="0.43330" class="w-full px-2 py-1 border rounded font-mono"></div>
+                                <div><label class="block text-[10px] text-slate-500">Pozostałe</label><input type="number" step="0.00001" id="price-dist-off-prad" value="0.08270" class="w-full px-2 py-1 border rounded font-mono"></div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 mt-2">
+                                <div><label class="block text-[10px] text-slate-500">Opłaty stałe netto [zł]</label><input type="number" step="0.01" id="fixed-fees-prad" value="43.08" class="w-full px-2 py-1 border rounded font-mono"></div>
+                                <div><label class="block text-[10px] text-slate-500">VAT [%]</label><input type="number" step="1" id="vat-rate-prad" value="23" class="w-full px-2 py-1 border rounded font-mono"></div>
+                            </div>
+                            <p class="text-[10px] text-slate-400">Stałe z faktury: sprzedaż 8,50 + mocowa 26,46 + stały sieciowy 8,12 = <strong>43,08 zł</strong>.</p>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                            <h3 class="font-bold text-slate-800 text-sm flex items-center border-b border-slate-100 pb-3"><i class="fa-solid fa-chart-line text-emerald-600 mr-2"></i> Statystyki zużycia</h3>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100"><span class="text-[11px] font-medium text-slate-500 block">Minęło dni okresu</span><div class="mt-1 flex items-baseline"><span id="days-passed-prad" class="text-xl font-bold text-slate-800">14</span><span class="text-xs text-slate-400 ml-1">/ <span id="total-days-prad">14</span> dni</span></div><span id="days-percent-prad" class="text-[10px] text-slate-400 block mt-0.5">100%</span></div>
+                                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100"><span class="text-[11px] font-medium text-slate-500 block">Zużyto dotychczas</span><div class="mt-1 flex items-baseline"><span id="used-so-far-prad" class="text-xl font-bold text-emerald-700">168</span><span class="text-xs text-slate-400 ml-1">kWh</span></div><span id="daily-kwh-prad" class="text-[10px] text-slate-400 block mt-0.5">≈ 12 kWh/dzień</span></div>
+                            </div>
+                            <div class="space-y-2 text-xs">
+                                <div class="flex justify-between items-center bg-amber-50 px-3 py-2 rounded-lg"><span class="text-amber-800 font-medium">Szczyt przedpołudniowy</span><span id="zone-am-prad" class="font-mono font-bold text-amber-900">34,0 kWh</span></div>
+                                <div class="flex justify-between items-center bg-orange-50 px-3 py-2 rounded-lg"><span class="text-orange-800 font-medium">Szczyt popołudniowy</span><span id="zone-pm-prad" class="font-mono font-bold text-orange-900">31,0 kWh</span></div>
+                                <div class="flex justify-between items-center bg-slate-100 px-3 py-2 rounded-lg"><span class="text-slate-700 font-medium">Pozostałe godziny</span><span id="zone-off-prad" class="font-mono font-bold text-slate-800">103,0 kWh</span></div>
+                            </div>
+                            <div class="border-t border-slate-100 pt-3 space-y-2 text-xs">
+                                <div class="flex justify-between items-center text-slate-600"><span>Pozostałe dni do końca okresu:</span><span id="days-remaining-prad" class="font-bold text-slate-800">0 dni</span></div>
+                                <div class="flex justify-between items-center text-slate-600"><span>Przewidywane dodatkowe zużycie:</span><span id="predicted-extra-prad" class="font-bold text-slate-800">0 kWh</span></div>
+                                <div class="flex justify-between items-center text-slate-800 font-semibold pt-2 border-t border-dashed border-slate-200 text-sm"><span>Łączne prognozowane zużycie:</span><span id="total-predicted-prad" class="text-emerald-700 font-bold">168 kWh</span></div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+                            <h3 class="font-bold text-slate-800 text-sm flex items-center border-b border-slate-100 pb-2"><i class="fa-solid fa-receipt text-emerald-600 mr-2"></i> Szacunkowe koszty (jak na fakturze)</h3>
+                            <div class="space-y-1.5 text-xs">
+                                <div class="flex justify-between text-slate-600"><span>Sprzedaż energii (zmienna + stała)</span><span id="cost-sell-prad" class="font-mono">94,52 zł</span></div>
+                                <div class="flex justify-between text-slate-600"><span>Dystrybucja (zmienna + stała)</span><span id="cost-dist-prad" class="font-mono">65,50 zł</span></div>
+                                <div class="flex justify-between text-slate-800 font-semibold pt-1 border-t border-slate-100"><span>Razem netto</span><span id="cost-netto-prad" class="font-mono">160,02 zł</span></div>
+                                <div class="flex justify-between text-slate-600"><span>VAT 23%</span><span id="cost-vat-prad" class="font-mono">36,82 zł</span></div>
+                                <div class="flex justify-between text-emerald-700 font-bold text-sm pt-1 border-t border-emerald-100"><span>Do zapłaty brutto</span><span id="cost-brutto-prad" class="font-mono">196,84 zł</span></div>
+                            </div>
+                            <p class="text-[10px] text-slate-400 pt-1">Średnia cena: <span id="avg-price-prad">1,17</span> zł/kWh (brutto / kWh)</p>
+                        </div>
+                        <div class="bg-amber-50/60 border border-amber-200/80 rounded-2xl p-4 text-xs text-amber-900 space-y-2">
+                            <div class="flex items-center font-bold text-amber-950"><i class="fa-solid fa-circle-info mr-1.5 text-amber-600"></i> Porównanie z poprzednim okresem</div>
+                            <p class="leading-relaxed" id="comparison-text-prad">W analogicznym okresie roku poprzedniego zużycie wyniosło <strong>61 kWh</strong>. Aktualne jest wyraźnie wyższe.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 text-xs text-slate-600">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="flex items-start space-x-3"><div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg"><i class="fa-solid fa-house-chimney text-lg"></i></div><div><span class="font-bold text-slate-800 block">Punkt poboru</span><span>UL. DRZYMAŁY BOCZNA 6/2/6, 44-120 PYSKOWICE</span><br><span class="text-[11px] text-slate-400">Nr PPE 590322400400042610 • G13 • 5,7 kW</span></div></div>
+                        <div class="flex items-start space-x-3"><div class="p-2 bg-indigo-50 text-indigo-600 rounded-lg"><i class="fa-solid fa-calendar-days text-lg"></i></div><div><span class="font-bold text-slate-800 block">Okres z faktury (skorygowany)</span><span><strong class="text-slate-800">20.11.2026 – 04.12.2026</strong></span><br><span class="text-[11px] text-slate-400">Obrót Gliwice • Lokal mieszkalny</span></div></div>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <!-- Panel: Gaz -->
         <section id="panel-gaz" class="tab-panel" data-panel="gaz">
-            <div class="field-row">
-                <label>Bieżący odczyt <span class="unit">m³</span></label>
-                <input type="number" step="0.01" id="gaz-odczyt" placeholder="0">
-            </div>
-            <div class="field-row">
-                <label>Poprzedni odczyt <span class="unit">m³</span></label>
-                <input type="number" step="0.01" id="gaz-poprzedni" placeholder="0">
-            </div>
-            <div class="field-row">
-                <label>Cena za jednostkę <span class="unit">zł/m³</span></label>
-                <input type="number" step="0.0001" id="gaz-stawka" placeholder="0.0000">
-            </div>
-            <button class="btn-confirm" id="btn-gaz">
-                <span class="btn-icon">💾</span> Zatwierdź odczyt gazu
-            </button>
-            <div class="result" id="result-gaz">
-                <div class="result-line"><span class="label">Zużycie:</span> <span class="value" id="gaz-zuzycie">–</span> <span class="unit">m³</span></div>
-                <div class="result-line"><span class="label">Koszt:</span> <span class="value" id="gaz-koszt">–</span> <span class="unit">zł</span></div>
+            <div class="max-w-4xl mx-auto px-4 mt-6 sm:px-6 space-y-6">
+                <div id="status-card-gaz" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 transition-all duration-300">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <span id="status-badge-gaz" class="px-3 py-1 text-xs font-semibold rounded-full uppercase tracking-wider">Obliczanie...</span>
+                                <span class="text-xs text-slate-500">Prognoza na koniec miesiąca</span>
+                            </div>
+                            <h2 id="status-title-gaz" class="text-3xl font-extrabold mt-2 tracking-tight">--</h2>
+                            <p id="status-description-gaz" class="text-sm text-slate-600 mt-1">Przetwarzanie wprowadzonych danych...</p>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 min-w-[220px] text-right">
+                            <span class="text-xs font-medium text-slate-400 block uppercase">Szacowany rachunek brutto</span>
+                            <div id="status-amount-gaz" class="text-3xl font-black text-slate-700 mt-0.5">0,00 zł</div>
+                            <span id="status-diff-m3-gaz" class="text-xs text-slate-500 mt-1 block">0 m³ / 0 kWh</span>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-6 border-t border-slate-100">
+                        <div class="flex justify-between text-xs font-medium text-slate-600 mb-2">
+                            <span>Postęp miesiąca rozliczeniowego</span>
+                            <span id="progress-percentage-gaz" class="font-bold">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-3.5 p-0.5 overflow-hidden">
+                            <div id="progress-bar-gaz" class="h-full bg-orange-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1.5 font-mono">
+                            <span id="progress-start-label-gaz">1. dzień</span>
+                            <span id="progress-current-mark-gaz" class="text-slate-700 font-semibold">Aktualnie: --</span>
+                            <span id="progress-end-label-gaz">Ostatni dzień</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-6 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                            <h3 class="font-bold text-slate-800 flex items-center"><i class="fa-solid fa-sliders text-orange-600 mr-2"></i> Parametry Odczytu</h3>
+                            <button id="reset-btn-gaz" class="text-xs text-orange-600 hover:text-orange-800 font-medium transition"><i class="fa-solid fa-rotate-left mr-1"></i> Przywróć dane z faktury</button>
+                        </div>
+                        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Stan początkowy (poprzedni odczyt) [m³]</label><div class="relative rounded-lg shadow-sm"><div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400"><i class="fa-solid fa-flag-checkered"></i></div><input type="number" step="1" id="initial-meter-gaz" value="2470" class="block w-full pl-9 pr-12 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-orange-500 text-slate-800 font-mono font-medium"><div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-xs text-slate-400">m³</div></div></div>
+                        <div><div class="flex justify-between items-center mb-1"><label class="block text-xs font-semibold text-slate-600">Aktualny stan gazomierza [m³]</label><span class="text-[11px] text-orange-600 font-medium">Z faktury: 2595 m³</span></div><div class="relative rounded-lg shadow-sm"><div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-orange-600"><i class="fa-solid fa-gauge-high"></i></div><input type="number" step="1" id="current-meter-gaz" value="2595" class="block w-full pl-9 pr-12 py-2.5 text-base border-2 border-orange-400 rounded-xl focus:border-orange-600 text-slate-900 font-mono font-bold bg-orange-50/30"><div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-xs text-slate-500 font-bold">m³</div></div></div>
+                        <button id="set-as-initial-btn-gaz" class="w-full py-2.5 px-4 bg-orange-100 hover:bg-orange-200 text-orange-800 text-sm font-semibold rounded-xl border border-orange-300 transition flex items-center justify-center gap-2"><i class="fa-solid fa-arrow-right-to-bracket"></i> Zatwierdź bieżący odczyt jako stan początkowy nowego okresu</button>
+                        <p class="text-[11px] text-slate-400 -mt-2">Po zamknięciu miesiąca kliknij, aby przenieść odczyt do „Stan początkowy” i śledzić nowy okres.</p>
+                        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Data aktualnego odczytu</label><div class="relative rounded-lg shadow-sm"><div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400"><i class="fa-regular fa-calendar font-bold"></i></div><input type="date" id="reading-date-gaz" value="2026-11-30" class="block w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-orange-500 text-slate-800 font-medium"><p class="text-[11px] text-slate-400 mt-1">Termin podawania odczytu: ostatni dzień miesiąca</p></div></div>
+                        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Data poprzedniego odczytu (początek okresu)</label><div class="relative rounded-lg shadow-sm"><div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400"><i class="fa-regular fa-calendar"></i></div><input type="date" id="period-start-date-gaz" value="2026-10-30" class="block w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-orange-500 text-slate-800 font-medium"></div></div>
+                        <div class="pt-2 border-t border-slate-100"><button id="toggle-advanced-gaz" class="text-xs text-slate-500 hover:text-slate-700 font-medium flex items-center"><i class="fa-solid fa-gear mr-1.5"></i> Stawki i opłaty stałe <i class="fa-solid fa-chevron-down ml-1 text-[10px]" id="advanced-chevron-gaz"></i></button></div>
+                        <div id="advanced-settings-gaz" class="hidden space-y-4 pt-2">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Wsp. konwersji [kWh/m³]</label><input type="number" step="0.001" id="conversion-factor-gaz" value="11.307" class="block w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-800 font-mono"></div>
+                                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Paliwo gazowe [zł/kWh]</label><input type="number" step="0.00001" id="price-fuel-gaz" value="0.19729" class="block w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-800 font-mono"></div>
+                                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Dystr. zmienna [zł/kWh]</label><input type="number" step="0.00001" id="price-dist-var-gaz" value="0.06766" class="block w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-800 font-mono"></div>
+                                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Opłaty stałe netto [zł]</label><input type="number" step="0.01" id="fixed-fees-gaz" value="23.25" class="block w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-800 font-mono"></div>
+                            </div>
+                            <p class="text-[10px] text-slate-400">Opłaty stałe = abonamentowa (8,81 zł) + dystrybucyjna stała (14,44 zł).<br>VAT 23%. Stawki z faktury P/40532238/0012/26 (30.11.2026).</p>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                            <h3 class="font-bold text-slate-800 text-sm flex items-center border-b border-slate-100 pb-3"><i class="fa-solid fa-chart-line text-orange-600 mr-2"></i> Statystyki i Tempo Zużycia</h3>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100"><span class="text-[11px] font-medium text-slate-500 block">Minęło dni okresu</span><div class="mt-1 flex items-baseline"><span id="days-passed-gaz" class="text-xl font-bold text-slate-800">31</span><span class="text-xs text-slate-400 ml-1">/ <span id="total-days-gaz">31</span> dni</span></div><span id="days-percent-gaz" class="text-[10px] text-slate-400 block mt-0.5">100% okresu za nami</span></div>
+                                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100"><span class="text-[11px] font-medium text-slate-500 block">Zużyto dotychczas</span><div class="mt-1 flex items-baseline"><span id="used-so-far-gaz" class="text-xl font-bold text-orange-700">125</span><span class="text-xs text-slate-400 ml-1">m³</span></div><span id="used-kwh-gaz" class="text-[10px] text-slate-400 block mt-0.5">≈ 1413 kWh</span></div>
+                            </div>
+                            <div class="bg-orange-50/50 p-4 rounded-xl border border-orange-100 flex items-center justify-between">
+                                <div class="flex items-center space-x-3"><div class="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-600"><i class="fa-solid fa-fire"></i></div><div><span class="text-xs font-semibold text-slate-700 block">Średnie dzienne zużycie</span><span class="text-[11px] text-slate-500">Na podstawie wpisanego stanu</span></div></div><div class="text-right"><div id="daily-m3-gaz" class="text-base font-bold text-slate-800">4,03 m³</div><div id="daily-kwh-gaz" class="text-xs font-semibold text-orange-600">≈ 45,6 kWh/dzień</div></div>
+                            </div>
+                            <div class="border-t border-slate-100 pt-3 space-y-2 text-xs">
+                                <div class="flex justify-between items-center text-slate-600"><span>Pozostałe dni do końca miesiąca:</span><span id="days-remaining-gaz" class="font-bold text-slate-800">0 dni</span></div>
+                                <div class="flex justify-between items-center text-slate-600"><span>Przewidywane dodatkowe zużycie:</span><span id="predicted-extra-gaz" class="font-bold text-slate-800">0 m³</span></div>
+                                <div class="flex justify-between items-center text-slate-800 font-semibold pt-2 border-t border-dashed border-slate-200 text-sm"><span>Łączne prognozowane zużycie:</span><span id="total-predicted-m3-gaz" class="text-orange-700 font-bold">125 m³</span></div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+                            <h3 class="font-bold text-slate-800 text-sm flex items-center border-b border-slate-100 pb-2"><i class="fa-solid fa-receipt text-orange-600 mr-2"></i> Szacunkowe koszty (netto + VAT)</h3>
+                            <div class="space-y-1.5 text-xs">
+                                <div class="flex justify-between text-slate-600"><span>Paliwo gazowe</span><span id="cost-fuel-gaz" class="font-mono">278,77 zł</span></div>
+                                <div class="flex justify-between text-slate-600"><span>Dystrybucja zmienna</span><span id="cost-dist-var-gaz" class="font-mono">95,60 zł</span></div>
+                                <div class="flex justify-between text-slate-600"><span>Opłaty stałe (abon. + dystr. stała)</span><span id="cost-fixed-gaz" class="font-mono">23,25 zł</span></div>
+                                <div class="flex justify-between text-slate-800 font-semibold pt-1 border-t border-slate-100"><span>Razem netto</span><span id="cost-netto-gaz" class="font-mono">397,62 zł</span></div>
+                                <div class="flex justify-between text-slate-600"><span>VAT 23%</span><span id="cost-vat-gaz" class="font-mono">91,45 zł</span></div>
+                                <div class="flex justify-between text-orange-700 font-bold text-sm pt-1 border-t border-orange-100"><span>Do zapłaty brutto</span><span id="cost-brutto-gaz" class="font-mono">489,07 zł</span></div>
+                            </div>
+                        </div>
+                        <div class="bg-amber-50/60 border border-amber-200/80 rounded-2xl p-4 text-xs text-amber-900 space-y-2">
+                            <div class="flex items-center font-bold text-amber-950"><i class="fa-solid fa-circle-info mr-1.5 text-amber-600"></i> Porównanie z poprzednim okresem</div>
+                            <p class="leading-relaxed" id="comparison-text-gaz">W analogicznym okresie roku poprzedniego zużycie wyniosło <strong>70 m³ / 803 kWh</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 text-xs text-slate-600">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="flex items-start space-x-3"><div class="p-2 bg-orange-50 text-orange-600 rounded-lg"><i class="fa-solid fa-house-chimney text-lg"></i></div><div><span class="font-bold text-slate-800 block">Punkt poboru</span><span>ul. Michała Drzymały 6/2/6, 44-120 Pyskowice</span><br><span class="text-[11px] text-slate-400">Nr: 8018590365500013103090 • Gazomierz G1 XF2306923664</span></div></div>
+                        <div class="flex items-start space-x-3"><div class="p-2 bg-indigo-50 text-indigo-600 rounded-lg"><i class="fa-solid fa-calendar-days text-lg"></i></div><div><span class="font-bold text-slate-800 block">Termin odczytu</span><span>Odczyt należy podać do <strong class="text-slate-800">ostatniego dnia miesiąca</strong></span><br><span class="text-[11px] text-slate-400">Rok umowny: 01.06.2026 – 31.05.2027</span></div></div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 text-xs text-slate-600 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div class="flex items-center space-x-3"><div class="p-2 bg-orange-50 text-orange-600 rounded-lg"><i class="fa-solid fa-envelope-open-text text-lg"></i></div><div><span class="font-bold text-slate-800 block">Informacje o zużyciu i efektywności</span><span>Aktualne dane dostępne na <strong class="text-slate-800">www.myorlen.pl</strong></span></div></div>
+                    <div class="flex items-center space-x-2 text-[11px] text-slate-500 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100 self-end sm:self-auto"><i class="fa-solid fa-user text-slate-400"></i><span>Nr klienta: 40532238</span></div>
+                </div>
             </div>
         </section>
 
-        <!-- Panel: Woda -->
         <section id="panel-woda" class="tab-panel" data-panel="woda">
-            <div class="field-row">
-                <label>Bieżący odczyt <span class="unit">m³</span></label>
-                <input type="number" step="0.001" id="woda-odczyt" placeholder="0">
+            <div class="max-w-4xl mx-auto px-4 mt-6 sm:px-6 space-y-6">
+                <div id="status-card-woda" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 transition-all duration-300">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <span id="status-badge-woda" class="px-3 py-1 text-xs font-semibold rounded-full uppercase tracking-wider">Obliczanie...</span>
+                                <span class="text-xs text-slate-500">Prognoza na dzień 31.12.2026 r.</span>
+                            </div>
+                            <h2 id="status-title-woda" class="text-3xl font-extrabold mt-2 tracking-tight">--</h2>
+                            <p id="status-description-woda" class="text-sm text-slate-600 mt-1">Przetwarzanie wprowadzonych danych...</p>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 min-w-[220px] text-right">
+                            <span class="text-xs font-medium text-slate-400 block uppercase">Przewidywany Bilans</span>
+                            <div id="status-amount-woda" class="text-3xl font-black text-slate-700 mt-0.5">0,00 zł</div>
+                            <span id="status-diff-m3-woda" class="text-xs text-slate-500 mt-1 block">0,00 m³ różnicy z zaliczką</span>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-6 border-t border-slate-100">
+                        <div class="flex justify-between text-xs font-medium text-slate-600 mb-2">
+                            <span>Wykorzystanie zaliczki ryczałtowej (<span id="prepaid-label-woda">60</span> m³)</span>
+                            <span id="progress-percentage-woda" class="font-bold">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-3.5 p-0.5 overflow-hidden">
+                            <div id="progress-bar-woda" class="h-full bg-sky-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1.5 font-mono">
+                            <span>0 m³</span>
+                            <span id="progress-current-mark-woda" class="text-slate-700 font-semibold">Aktualnie: -- m³</span>
+                            <span>Zaliczka: <span id="prepaid-end-label-woda">60</span> m³</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-6 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                            <h3 class="font-bold text-slate-800 flex items-center"><i class="fa-solid fa-sliders text-sky-600 mr-2"></i> Parametry Odczytu</h3>
+                            <button id="reset-btn-woda" class="text-xs text-sky-600 hover:text-sky-800 font-medium transition"><i class="fa-solid fa-rotate-left mr-1"></i> Przywróć dane z odczytu</button>
+                        </div>
+                        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Stan początkowy (początek okresu) [m³]</label><div class="relative rounded-lg shadow-sm"><div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400"><i class="fa-solid fa-flag-checkered"></i></div><input type="number" step="0.001" id="initial-meter-woda" value="252.000" class="block w-full pl-9 pr-12 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-sky-500 text-slate-800 font-mono font-medium"><div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-xs text-slate-400">m³</div></div></div>
+                        <div><div class="flex justify-between items-center mb-1"><label class="block text-xs font-semibold text-slate-600">Aktualny stan licznika [m³]</label><span class="text-[11px] text-sky-600 font-medium">Z odczytu (07.11): 294,6 m³</span></div><div class="relative rounded-lg shadow-sm"><div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-sky-600"><i class="fa-solid fa-gauge-high"></i></div><input type="number" step="0.001" id="current-meter-woda" value="294.600" class="block w-full pl-9 pr-12 py-2.5 text-base border-2 border-sky-400 rounded-xl focus:border-sky-600 text-slate-900 font-mono font-bold bg-sky-50/30"><div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-xs text-slate-500 font-bold">m³</div></div></div>
+                        <button id="set-as-initial-btn-woda" class="w-full py-2.5 px-4 bg-sky-100 hover:bg-sky-200 text-sky-800 text-sm font-semibold rounded-xl border border-sky-300 transition flex items-center justify-center gap-2"><i class="fa-solid fa-arrow-right-to-bracket"></i> Zatwierdź bieżący odczyt jako stan początkowy nowego okresu</button>
+                        <p class="text-[11px] text-slate-400 -mt-2">Po rozliczeniu półrocza kliknij, aby przenieść odczyt i śledzić kolejne półrocze.</p>
+                        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Data aktualnego odczytu</label><div class="relative rounded-lg shadow-sm"><div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400"><i class="fa-regular fa-calendar font-bold"></i></div><input type="date" id="reading-date-woda" value="2026-11-07" class="block w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-sky-500 text-slate-800 font-medium"></div></div>
+                        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Data początku okresu rozliczeniowego</label><div class="relative rounded-lg shadow-sm"><div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400"><i class="fa-regular fa-calendar"></i></div><input type="date" id="period-start-date-woda" value="2026-07-01" class="block w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-sky-500 text-slate-800 font-medium"></div></div>
+                        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Data końca okresu rozliczeniowego</label><div class="relative rounded-lg shadow-sm"><div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400"><i class="fa-regular fa-calendar-check"></i></div><input type="date" id="period-end-date-woda" value="2026-12-31" class="block w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-sky-500 text-slate-800 font-medium"></div></div>
+                        <div class="pt-2 border-t border-slate-100"><button id="toggle-advanced-woda" class="text-xs text-slate-500 hover:text-slate-700 font-medium flex items-center"><i class="fa-solid fa-gear mr-1.5"></i> Stawki i opłaty ryczałtowe <i class="fa-solid fa-chevron-down ml-1 text-[10px]" id="advanced-chevron-woda"></i></button></div>
+                        <div id="advanced-settings-woda" class="hidden space-y-4 pt-2">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Zaliczka [m³]</label><input type="number" id="prepaid-m3-woda" value="60" class="block w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-800 font-mono"></div>
+                                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Stawka [zł / m³]</label><input type="number" step="0.01" id="price-per-m3-woda" value="14.81" class="block w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-800 font-mono"></div>
+                            </div>
+                            <p class="text-[10px] text-slate-400">Stawka opłat MZBM: Woda 6,22 zł + Kanalizacja 8,59 zł = 14,81 zł/m³.</p>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                            <h3 class="font-bold text-slate-800 text-sm flex items-center border-b border-slate-100 pb-3"><i class="fa-solid fa-chart-line text-sky-600 mr-2"></i> Statystyki i Tempo Zużycia</h3>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100"><span class="text-[11px] font-medium text-slate-500 block">Minęło dni okresu</span><div class="mt-1 flex items-baseline"><span id="days-passed-woda" class="text-xl font-bold text-slate-800">130</span><span class="text-xs text-slate-400 ml-1">/ <span id="total-days-woda">184</span> dni</span></div><span id="days-percent-woda" class="text-[10px] text-slate-400 block mt-0.5">70.6% okresu za nami</span></div>
+                                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100"><span class="text-[11px] font-medium text-slate-500 block">Zużyto dotychczas</span><div class="mt-1 flex items-baseline"><span id="used-so-far-woda" class="text-xl font-bold text-sky-700">42.60</span><span class="text-xs text-slate-400 ml-1">m³</span></div><span id="prepaid-used-percent-woda" class="text-[10px] text-slate-400 block mt-0.5">71.0% opłaconej zaliczki</span></div>
+                            </div>
+                            <div class="bg-sky-50/50 p-4 rounded-xl border border-sky-100 flex items-center justify-between">
+                                <div class="flex items-center space-x-3"><div class="w-10 h-10 rounded-full bg-sky-100 flex items-center justify-center text-sky-600"><i class="fa-solid fa-glass-water"></i></div><div><span class="text-xs font-semibold text-slate-700 block">Średnie dzienne zużycie</span><span class="text-[11px] text-slate-500">Na podstawie wpisanego stanu</span></div></div><div class="text-right"><div id="daily-m3-woda" class="text-base font-bold text-slate-800">0,328 m³</div><div id="daily-liters-woda" class="text-xs font-semibold text-sky-600">~ 328 litrów/dzień</div></div>
+                            </div>
+                            <div class="border-t border-slate-100 pt-3 space-y-2 text-xs">
+                                <div class="flex justify-between items-center text-slate-600"><span>Pozostałe dni do końca okresu:</span><span id="days-remaining-woda" class="font-bold text-slate-800">54 dni</span></div>
+                                <div class="flex justify-between items-center text-slate-600"><span>Przewidywane dodatkowe zużycie:</span><span id="predicted-extra-woda" class="font-bold text-slate-800">17,70 m³</span></div>
+                                <div class="flex justify-between items-center text-slate-800 font-semibold pt-2 border-t border-dashed border-slate-200 text-sm"><span>Łączne prognozowane zużycie:</span><span id="total-predicted-m3-woda" class="text-sky-700 font-bold">60,30 m³</span></div>
+                            </div>
+                        </div>
+                        <div class="bg-amber-50/60 border border-amber-200/80 rounded-2xl p-4 text-xs text-amber-900 space-y-2">
+                            <div class="flex items-center font-bold text-amber-950"><i class="fa-solid fa-circle-info mr-1.5 text-amber-600"></i> Podsumowanie sytuacji</div>
+                            <p class="leading-relaxed" id="summary-text-woda">Przy obecnym średnim zużyciu Twoje prognozowane zużycie na koniec okresu pokryje się z zaliczką.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 text-xs text-slate-600 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div class="flex items-center space-x-3"><div class="p-2 bg-indigo-50 text-indigo-600 rounded-lg"><i class="fa-solid fa-envelope-open-text text-lg"></i></div><div><span class="font-bold text-slate-800 block">Następne oficjalne rozliczenie MZBM-TBS</span><span>Stan wodomierzy należy zgłosić do <strong class="text-slate-800">7 stycznia 2027 r.</strong></span></div></div>
+                    <div class="flex items-center space-x-2 text-[11px] text-slate-500 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100 self-end sm:self-auto"><i class="fa-solid fa-envelope text-slate-400"></i><span>woda@mzbm-pyskowice.pl</span></div>
+                </div>
             </div>
-            <div class="field-row">
-                <label>Poprzedni odczyt <span class="unit">m³</span></label>
-                <input type="number" step="0.001" id="woda-poprzedni" placeholder="0">
-            </div>
-            <div class="field-row">
-                <label>Cena za jednostkę <span class="unit">zł/m³</span></label>
-                <input type="number" step="0.0001" id="woda-stawka" placeholder="0.0000">
-            </div>
-            <button class="btn-confirm" id="btn-woda">
-                <span class="btn-icon">💾</span> Zatwierdź odczyt wody
-            </button>
-            <div class="result" id="result-woda">
-                <div class="result-line"><span class="label">Zużycie:</span> <span class="value" id="woda-zuzycie">–</span> <span class="unit">m³</span></div>
-                <div class="result-line"><span class="label">Koszt:</span> <span class="value" id="woda-koszt">–</span> <span class="unit">zł</span></div>
-            </div>
+        </section>
         </section>
     </main>
 
