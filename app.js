@@ -310,9 +310,9 @@ async function saveReading(key) {
             stawka: gPrad("price-sell-am-prad"), data: new Date().toISOString()
         };
     } else if (key === "gaz") {
-        payload = { odczyt: gGaz("current-meter-gaz"), poprzedni: gGaz("initial-meter-gaz"), stawka: gGaz("price-fuel-gaz"), data: new Date().toISOString() };
+        payload = { odczyt: gGaz("current-meter-gaz"), poprzedni: gGaz("current-meter-gaz"), stawka: gGaz("price-fuel-gaz"), data: new Date().toISOString() };
     } else {
-        payload = { odczyt: gWoda("current-meter-woda"), poprzedni: gWoda("initial-meter-woda"), stawka: gWoda("price-per-m3-woda"), data: new Date().toISOString() };
+        payload = { odczyt: gWoda("current-meter-woda"), poprzedni: gWoda("current-meter-woda"), stawka: gWoda("price-per-m3-woda"), data: new Date().toISOString() };
     }
     try {
         await set(ref(db, "kalkulator_media/" + key), payload);
